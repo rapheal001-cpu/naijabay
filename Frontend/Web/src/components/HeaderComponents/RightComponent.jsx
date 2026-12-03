@@ -2,13 +2,15 @@ import { useState, useRef, useEffect } from 'react';
 import { NavLink } from "react-router-dom";
 import { FaCircleInfo } from "react-icons/fa6";
 import { GoBellFill } from "react-icons/go";
-import { FaUserAlt, FaShoppingCart, FaPhoneAlt, FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { FaUserAlt, FaPhoneAlt, FaChevronDown, FaChevronUp, FaStore } from "react-icons/fa";
 import { RiLogoutCircleRLine } from "react-icons/ri";
 import { FiMenu, FiX } from "react-icons/fi";
 import { useLogoutMutation } from '@/hooks/UseMutation.js';
 import { useFetchUnreadCounts } from '@/hooks/UseQuery.js';
+import { useFetchCart } from '@/hooks/UseShopQuery.js';
 import { useSelector } from 'react-redux';
 import { HiOutlineChatAlt2, HiOutlineCollection } from 'react-icons/hi';
+import { HiOutlineShoppingBag, HiOutlineClipboardDocumentList } from 'react-icons/hi2';
 
 const Badge = ({ count }) =>
     count > 0 ? (
@@ -21,8 +23,10 @@ const RightComponent = () => {
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
     const user = useSelector((state) => state.user.user);
     const unread = useFetchUnreadCounts(isAuthenticated);
+    const cart = useFetchCart(isAuthenticated);
     const unreadMessages = unread.data?.unread_messages ?? 0;
     const unreadNotifications = unread.data?.unread_notifications ?? 0;
+    const cartCount = cart.data?.item_count ?? 0;
 
     const [toggleProfile, setToggleProfile] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -70,6 +74,12 @@ const RightComponent = () => {
                             <Badge count={unreadNotifications} />
                         </NavLink>
 
+                        <NavLink to="/cart" className={navLinkClass}>
+                            <HiOutlineShoppingBag size={18} />
+                            <span>Cart</span>
+                            <Badge count={cartCount} />
+                        </NavLink>
+
                         <button
                             type="button"
                             onClick={() => setToggleProfile(prev => !prev)}
@@ -114,8 +124,14 @@ const RightComponent = () => {
                                     <NavLink to="/my-ads" onClick={() => setToggleProfile(false)} className={dropdownItem}>
                                         <HiOutlineCollection size={15} className="text-gray-400" /> My Ads
                                     </NavLink>
+                                    <NavLink to="/orders" onClick={() => setToggleProfile(false)} className={dropdownItem}>
+                                        <HiOutlineClipboardDocumentList size={15} className="text-gray-400" /> Orders
+                                    </NavLink>
+                                    <NavLink to="/cart" onClick={() => setToggleProfile(false)} className={dropdownItem}>
+                                        <HiOutlineShoppingBag size={15} className="text-gray-400" /> Cart {cartCount > 0 ? `(${cartCount})` : ''}
+                                    </NavLink>
                                     <NavLink to="/sell" onClick={() => setToggleProfile(false)} className={dropdownItem}>
-                                        <FaShoppingCart size={15} className="text-gray-400" /> Sell
+                                        <FaStore size={15} className="text-gray-400" /> Sell
                                     </NavLink>
                                 </div>
 
@@ -207,8 +223,14 @@ const RightComponent = () => {
                                     <NavLink to="/my-ads" onClick={() => setMobileMenuOpen(false)} className={dropdownItem}>
                                         <HiOutlineCollection size={15} className="text-gray-400" /> My Ads
                                     </NavLink>
+                                    <NavLink to="/orders" onClick={() => setMobileMenuOpen(false)} className={dropdownItem}>
+                                        <HiOutlineClipboardDocumentList size={15} className="text-gray-400" /> Orders
+                                    </NavLink>
+                                    <NavLink to="/cart" onClick={() => setMobileMenuOpen(false)} className={dropdownItem}>
+                                        <HiOutlineShoppingBag size={15} className="text-gray-400" /> Cart {cartCount > 0 ? `(${cartCount})` : ''}
+                                    </NavLink>
                                     <NavLink to="/sell" onClick={() => setMobileMenuOpen(false)} className={dropdownItem}>
-                                        <FaShoppingCart size={15} className="text-gray-400" /> Sell
+                                        <FaStore size={15} className="text-gray-400" /> Sell
                                     </NavLink>
                                 </div>
 

@@ -202,6 +202,8 @@ class Product(models.Model):
 
         if self.sold:
             return "sold"
+        if self.is_draft or self.moderation_status != "approved":
+            return "inactive"
         if not self.active:
             return "inactive"
         if self.expires_at and self.expires_at <= timezone.now():

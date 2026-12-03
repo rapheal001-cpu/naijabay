@@ -114,6 +114,17 @@ Ad videos use `ad-video` purpose → `video_key`.
 
 Account pages using the corresponding endpoints in `Endpoints.js`.
 
+### `/cart`, `/checkout`, `/orders`, `/orders/:reference`
+
+| Route | Data / actions | Outcome |
+|---|---|---|
+| `/cart` | `GET /orders/cart/`; mutations for add/update/remove/clear cart items | Shows cart items, line totals, issues, and checkout CTA; unavailable items block checkout |
+| `/checkout` | Reads cart; `POST /orders/checkout/` then `POST /payments/orders/<reference>/initialize/` | Creates/reuses unpaid order from cart and redirects browser to Paystack `authorization_url` |
+| `/orders` | `GET /orders/` | Buyer order history with payment/order status |
+| `/orders/:reference` | `GET /orders/<reference>/`; `POST /orders/<reference>/cancel/`; payment initialize | Order detail; buyer can pay unpaid order or cancel eligible unpaid order |
+
+Payment completion returns through `/payment/callback?reference=...`, which verifies via `GET /payments/verify/<reference>/`.
+
 ## 4. Outcome conventions
 
 - Backend errors use `{"code", "detail", "status", "request_id"}`; the UI shows

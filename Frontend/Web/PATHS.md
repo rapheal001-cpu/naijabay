@@ -36,6 +36,10 @@ visitors to `/sign-in`). The backend remains the final authority for 401/403.
 | `/notifications` | `Notifications` | In-app notifications |
 | `/messages` | `Messages` | Conversations and chat |
 | `/my-ads` | `MyAds` | Seller listings, status tabs, edit/delete |
+| `/cart` | `Cart` | Shopping cart, quantity updates, remove/clear |
+| `/checkout` | `Checkout` | Shipping form, creates order and initializes Paystack payment |
+| `/orders` | `Orders` | Buyer order history |
+| `/orders/:reference` | `OrderDetail` | Order detail, pay/cancel actions |
 | `/sell` | `Sell` | Post a free ad (redirects to sign-in when anonymous) |
 | `/product/:product_slug/edit` | `EditProduct` | Edit own listing |
 | `/profile` | `Profile` | Own profile + feedback, Verified ID, seller tools, Safe Deal |

@@ -20,6 +20,10 @@ import EmailVerificationSent from "@/pages/EmailVerificationSent.jsx";
 import ResendEmailVerification from '@/pages/ResendEmailVerification.jsx';
 import VerifyEmail from '@/pages/VerifyEmail.jsx';
 import PaymentCallback from '@/pages/PaymentCallback.jsx';
+import Cart from '@/pages/Cart.jsx';
+import Checkout from '@/pages/Checkout.jsx';
+import Orders from '@/pages/Orders.jsx';
+import OrderDetail from '@/pages/OrderDetail.jsx';
 import About from '@/pages/About.jsx';
 import Contact from '@/pages/Contact.jsx';
 import Settings from '@/pages/Settings.jsx';
@@ -112,6 +116,22 @@ const router = createBrowserRouter([
     {
         path: '/payment/callback',
         element: <PaymentCallback />
+    },
+    {
+        path: '/cart',
+        element: <Cart />
+    },
+    {
+        path: '/checkout',
+        element: <Checkout />
+    },
+    {
+        path: '/orders',
+        element: <Orders />
+    },
+    {
+        path: '/orders/:reference',
+        element: <OrderDetail />
     },
     {
         path: '/about',

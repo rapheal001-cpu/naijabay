@@ -239,3 +239,23 @@ class OrderListQueryCountTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["count"], 10)
         self.assertLessEqual(len(ctx.captured_queries), 30, f"{len(ctx.captured_queries)} queries: N+1 regressed")
+
+class CartSecurityTests(APITestCase):
+    def setUp(self):
+        self.seller = make_user("seller")
+        self.buyer = make_user("buyer")
+
+    def test_draft_or_unapproved_listing_cannot_be_added_to_cart(self):
+        for kwargs in (
+            {"is_draft": True, "moderation_status": "approved"},
+            {"is_draft": False, "moderation_status": "pending"},
+            {"is_draft": False, "moderation_status": "rejected"},
+        ):
+            product = make_product(self.seller, **kwargs)
+            self.client.force_authenticate(self.buyer)
+            response = self.client.post(
+                "/api/v1/orders/cart/items/",
+                {"product_id": product.id, "quantity": 1},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 400, response.data)

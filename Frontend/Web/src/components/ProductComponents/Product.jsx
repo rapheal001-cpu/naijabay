@@ -2,12 +2,14 @@ import { FaHeart, FaPhoneAlt, FaRegCalendarAlt, FaArrowLeft, FaChevronLeft, FaCh
 import { LuMapPin } from 'react-icons/lu';
 import { IoIosEye, IoLogoWhatsapp } from 'react-icons/io';
 import { HiBadgeCheck, HiOutlineChatAlt2 } from 'react-icons/hi';
+import { HiOutlineShoppingBag } from 'react-icons/hi2';
 import { TbAlertTriangleFilled } from 'react-icons/tb';
 import AppLayout from '../AppLayout.jsx';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { formatDate } from '../../dummyData.js';
 import { useToggleFavoriteMutation, useDeleteProductMutation, useRateProductMutation } from '../../hooks/UseMutation.js';
+import { useAddToCartMutation } from '../../hooks/UseShopMutation.js';
 import { useSelector } from 'react-redux';
 import StarRating, { Stars } from './StarRating.jsx';
 import StartChatModal from './StartChatModal.jsx';
@@ -48,6 +50,8 @@ const Product = () => {
     const toggleFavoriteMutation = useToggleFavoriteMutation();
     const deleteProductMutation = useDeleteProductMutation();
     const rateProductMutation = useRateProductMutation(product?.product_slug);
+    const addToCartMutation = useAddToCartMutation();
+    const [cartFeedback, setCartFeedback] = useState('');
 
     const nextImage = () => {
         const len = product?.images?.length || 0;
@@ -427,6 +431,32 @@ const Product = () => {
 
                         {!product?.sold && product?.product_user && !isOwner && (
                             <div className="flex flex-col gap-3 mt-6">
+                                {product?.is_purchasable && (
+                                    <button
+                                        type="button"
+                                        disabled={addToCartMutation.isPending}
+                                        onClick={async () => {
+                                            if (!isAuthenticated && !user) {
+                                                navigate('/sign-in');
+                                                return;
+                                            }
+                                            try {
+                                                await addToCartMutation.mutateAsync({ productId: product.id, quantity: 1 });
+                                                setCartFeedback('Added to cart');
+                                                setTimeout(() => setCartFeedback(''), 2000);
+                                            } catch (err) {
+                                                const msg = err?.response?.data?.detail || err?.response?.data?.quantity?.[0] || 'Could not add to cart';
+                                                setCartFeedback(String(msg));
+                                                setTimeout(() => setCartFeedback(''), 3000);
+                                            }
+                                        }}
+                                        className="flex items-center justify-center gap-2.5 bg-brand text-white font-bold rounded-xl py-3.5 hover:opacity-90 active:scale-[0.98] transition-all shadow-lg shadow-brand/20 disabled:opacity-60"
+                                    >
+                                        <HiOutlineShoppingBag size={18} />
+                                        {addToCartMutation.isPending ? 'Adding...' : 'Add to Cart'}
+                                    </button>
+                                )}
+                                {cartFeedback && <p className="text-xs font-semibold text-center text-slate-600">{cartFeedback}</p>}
                                 <button
                                     type="button"
                                     onClick={() => {
