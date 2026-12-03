@@ -253,11 +253,19 @@ class WebhookTests(APITestCase):
         body = {"event": "charge.success", "data": {"id": 1, "reference": "NOT-OURS"}}
         self.assertEqual(self.post_webhook(body).status_code, 200)
 
-    def test_gateway_error_returns_500_so_paystack_retries(self):
+    def test_gateway_error_returns_500_and_records_retryable_failure(self):
         with mock.patch("payments.paystack.verify_transaction", side_effect=paystack.PaystackError("down")):
             response = self.post_webhook(self.body())
         self.assertEqual(response.status_code, 500)
-        self.assertEqual(WebhookEvent.objects.count(), 0)  # rolled back => retry will run
+        event = WebhookEvent.objects.get()
+        self.assertEqual(event.status, "failed")
+
+        with mock.patch("payments.paystack.verify_transaction", return_value=gateway_success(self.payment)):
+            retry = self.post_webhook(self.body())
+        self.assertEqual(retry.status_code, 200)
+        event.refresh_from_db()
+        self.assertEqual(event.status, "succeeded")
+        self.assertEqual(Order.objects.get(pk=self.order.pk).payment_status, "paid")
 
 
 @override_settings(PAYSTACK_SECRET_KEY=KEY)

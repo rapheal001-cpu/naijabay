@@ -81,6 +81,40 @@ VERSION_HEADERS = (
     "X-Generator",
 )
 
+API_CONTENT_SECURITY_POLICY = (
+    "default-src 'none'; base-uri 'none'; "
+    "frame-ancestors 'none'; form-action 'none'; "
+    "connect-src 'self'"
+)
+
+HTML_CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; "
+    "form-action 'self'; object-src 'none'; "
+    "img-src 'self' data: blob: https:; "
+    "style-src 'self' 'unsafe-inline' https:; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "font-src 'self' data: https:; "
+    "connect-src 'self' https: wss:; "
+    "frame-src 'self' https:"
+)
+
+ADMIN_HTML_CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; "
+    "form-action 'self'; object-src 'none'; "
+    "img-src 'self' data: blob: https:; "
+    "style-src 'self' 'unsafe-inline' https:; "
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; "
+    "font-src 'self' data: https:; "
+    "connect-src 'self' https: wss:; "
+    "frame-src 'self' https:"
+)
+
+HTML_CONTENT_TYPES = frozenset({"text/html", "application/xhtml+xml"})
+
+
+def _content_type(response):
+    return (response.get("Content-Type", "") or "").split(";", 1)[0].strip().lower()
+
 
 class SecurityHeadersMiddleware:
     def __init__(self, get_response):
@@ -100,6 +134,20 @@ class SecurityHeadersMiddleware:
             )
         if "X-Permitted-Cross-Domain-Policies" not in response:
             response["X-Permitted-Cross-Domain-Policies"] = "none"
+        if "Content-Security-Policy" not in response:
+            if _content_type(response) in HTML_CONTENT_TYPES:
+                if (request.path or "").startswith("/admin/"):
+                    response["Content-Security-Policy"] = ADMIN_HTML_CONTENT_SECURITY_POLICY
+                else:
+                    response["Content-Security-Policy"] = HTML_CONTENT_SECURITY_POLICY
+            else:
+                response["Content-Security-Policy"] = API_CONTENT_SECURITY_POLICY
+
+        path = request.path or ""
+        if path.startswith("/api/v1/accounts/auth") or path.startswith("/api/v1/payments"):
+            response["Cache-Control"] = "no-store, private"
+            response["Pragma"] = "no-cache"
+
         return response
 
 

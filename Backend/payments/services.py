@@ -306,18 +306,28 @@ def process_webhook(payload):
             defaults={"event_type": event, "reference": reference, "status": "processing"},
         )
         if not created:
-            return "duplicate"
-        try:
-            verify_payment(reference)  # re-checks with Paystack; body is never trusted
-        except Exception as exc:
-            record.status = "failed"
-            record.error = str(exc)[:2000]
-            record.processed_at = timezone.now()
-            record.save(update_fields=["status", "error", "processed_at"])
-            raise
-        record.status = "succeeded"
-        record.processed_at = timezone.now()
-        record.save(update_fields=["status", "error", "processed_at"])
+            if record.status == "succeeded":
+                return "duplicate"
+            if record.status == "processing":
+                return "duplicate"
+            claimed = WebhookEvent.objects.filter(
+                pk=record.pk, status="failed"
+            ).update(status="processing", error="", processed_at=None)
+            if not claimed:
+                return "duplicate"
+            record.refresh_from_db()
+
+    try:
+        verify_payment(reference)  # re-checks with Paystack; body is never trusted
+    except Exception as exc:
+        WebhookEvent.objects.filter(pk=record.pk).update(
+            status="failed", error=str(exc)[:2000], processed_at=timezone.now()
+        )
+        raise
+
+    WebhookEvent.objects.filter(pk=record.pk).update(
+        status="succeeded", error="", processed_at=timezone.now()
+    )
     return "processed"
 
 
