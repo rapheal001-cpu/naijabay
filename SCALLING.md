@@ -180,7 +180,7 @@ Deploy `dist/` to any static host. The build must be created with the
 public API base:
 
 ```
-VITE_API_BASE_URL=https://<api-domain>/api/v1
+VITE_BASE_URL=https://<api-domain>
 ```
 
 and that origin must appear in the backend's `CORS_ALLOWED_ORIGINS` and
