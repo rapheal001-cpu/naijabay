@@ -266,8 +266,9 @@ are the individual pieces `seed_all` composes.
   for facets is a future optimization, not a bug.
 - **Threads longer than 100 messages** cap at the messages `page_size`
   (100); older history needs an older-messages fetch UI.
-- **Mobile app** — `Frontend/Mobile/` is an empty folder; only the web app
-  ships.
+- **Mobile app** - `Frontend/Mobile/` contains an Expo/React Native scaffold
+  with core flows (auth, home, search, detail, post ad, messages, profile);
+  it is not feature-complete parity with the web app.
 - **Legacy strings persist** — the API still returns underscore strings
   for compatibility; dropping those columns is a separate, explicitly
   approved contract change.

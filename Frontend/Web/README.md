@@ -131,7 +131,7 @@ npm run build
 ## Running the frontend locally
 
 ```bash
-cd Frontend
+cd Frontend/Web
 npm install
 npm run dev
 ```

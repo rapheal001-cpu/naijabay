@@ -7,6 +7,7 @@ Node.js 20+, then:
 ```powershell
 npm install
 npm run lint
+npm test
 npm run build
 ```
 

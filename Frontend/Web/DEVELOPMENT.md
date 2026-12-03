@@ -32,11 +32,12 @@ convenience; requests made through `axiosInstance` use `VITE_BASE_URL`.
 | `npm run dev` | Vite dev server on 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run lint` | ESLint over the project |
+| `npm test` | Vitest smoke/unit tests |
 | `npm run preview` | Serve the production build locally |
 
 Current status: `npm run build` passes; `npm run lint` reports 0 errors and 5
-pre-existing React Hook Form `incompatible-library` warnings. No frontend test
-runner is configured.
+pre-existing React Hook Form `incompatible-library` warnings. Vitest/jsdom is
+configured for smoke tests (`npm test`).
 
 ## Project structure
 

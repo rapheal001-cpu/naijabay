@@ -61,5 +61,5 @@ never removed. The schema and docs endpoints are public by design.
    in one process).
 4. Put Cloudflare in front (Full strict TLS, origin firewalled) — see
    [../SCALLING.md](../SCALLING.md).
-5. Rebuild the frontend with the production `VITE_API_BASE_URL`.
+5. Rebuild the frontend with the production `VITE_BASE_URL` (for example, `https://api.naijabay.com`).
 6. Rehearse a database backup restore.

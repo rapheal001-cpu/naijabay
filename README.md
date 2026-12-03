@@ -6,7 +6,7 @@ A Nigerian online marketplace in the style of Jiji.ng (classifieds) and Temu (de
 |---|---|---|
 | API | `Backend/` | Django 6, Django REST Framework, auth_kit (cookie JWT), allauth, drf-spectacular |
 | Web app | `Frontend/Web/` | React 19, Vite 8, Tailwind 4, Redux Toolkit, TanStack Query, Axios |
-| Mobile app | `Frontend/Mobile/` | Not started (empty folder) |
+| Mobile app | `Frontend/Mobile/` | Expo / React Native scaffold (core flows) |
 
 ```text
 Naija-Bay/
@@ -143,9 +143,9 @@ Backend: `.\venv\Scripts\python.exe -m daphne -p 8000 NaijaBay.asgi:application`
 cookies are scope-bound (see present-day notes on local auth).
 
 ### Tests
-`python manage.py test payments` (32 tests, ~4 min, Paystack mocked),
-`accounts`, `products`, `messaging`, `orders`, plus CSRF/axes suites.
-Frontend: `npm run lint`, `npm run build`.
+Backend: `python manage.py test` (full suite), or app-specific suites such as
+`payments`, `accounts`, `products`, `messaging`, `orders`.
+Frontend web: `npm run lint`, `npm test`, `npm run build`.
 
 ### Security notes
 - API schema and docs (`/api/v1/schema/`, `/api/v1/docs/`, `/api/v1/redoc/`)

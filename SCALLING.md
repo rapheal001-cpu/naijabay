@@ -212,5 +212,5 @@ and that origin must appear in the backend's `CORS_ALLOWED_ORIGINS` and
 - [ ] `PAYSTACK_SECRET_KEY` set; webhook endpoint registered in Paystack
 - [ ] `migrate` + `seed_all` + `attribute_definitions` run on the fresh DB
 - [ ] Cloudflare in front, Full (strict) TLS, origin firewalled
-- [ ] Frontend rebuilt with production `VITE_API_BASE_URL`
+- [ ] Frontend rebuilt with production `VITE_BASE_URL`
 - [ ] Backup/restore rehearsed; error alerting wired

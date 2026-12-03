@@ -34,7 +34,7 @@ const UpdateProfile = () => {
     const getAvatarUrl = (avatarPath) => {
         if (!avatarPath) return null;
         if (avatarPath.startsWith('http')) return avatarPath;
-        const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
+        const baseUrl = import.meta.env.VITE_BASE_URL || '';
         return `${baseUrl}${avatarPath}`;
     };
 
