@@ -9,6 +9,7 @@ from django.db.models import Q
 from core.models import AttributeDefinition, Category, SubCategory
 from core.serializers import AttributeDefinitionSerializer
 from NaijaBay.cache import ATTRIBUTE_DEFINITIONS_CACHE, cached_read_list
+from NaijaBay.queryset_helper import publicly_visible_products
 from accounts.models import Follow, Notifications, User
 from accounts.serializers.serializers import NotificationSerializer
 from accounts.serializers.store import FollowUserSerializer
@@ -122,7 +123,11 @@ class ToggleFavoriteProductAPIView(APIView):
     throttle_classes = [FavoriteToggleThrottling]
 
     def post(self, request, product_slug, *args, **kwargs):
-        product = get_object_or_404(Product, product_slug=product_slug, active=True)
+        product = get_object_or_404(
+            publicly_visible_products(Product.objects.all()),
+            product_slug=product_slug,
+            active=True,
+        )
 
         is_favorite = product.favorites.filter(pk=request.user.pk).exists()
 

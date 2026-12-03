@@ -33,7 +33,13 @@ from .serializers import (
 from .models import Product, ProductImage, ProductReport, ProductRating
 from core.models import AttributeDefinition, Category
 from NaijaBay.cache import CATEGORY_LIST_CACHE, cached_read_list
-from NaijaBay.queryset_helper import with_category_context, with_listing_context, with_rating_aggregates
+from NaijaBay.queryset_helper import (
+    publicly_visible_products,
+    visible_products_for,
+    with_category_context,
+    with_listing_context,
+    with_rating_aggregates,
+)
 from NaijaBay.pagination import StandardPagination
 from NaijaBay.permissions import IsOwnerOrReadOnly, IsOwnerOnly
 from payments.services import expire_boosts_if_due
@@ -71,8 +77,11 @@ class ProductsListAPIView(ListAPIView):
         return (
             with_rating_aggregates(
                 with_listing_context(
-                    Product.objects.filter(active=True, sold=False)
-                    .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
+                    publicly_visible_products(
+                        Product.objects.filter(active=True, sold=False).filter(
+                            Q(expires_at__isnull=True) | Q(expires_at__gt=now)
+                        )
+                    )
                 )
             )
             .order_by("-created_at")
@@ -366,7 +375,7 @@ class FeaturedProductsListAPIView(ListAPIView):
     def get_queryset(self):
         return (
             with_listing_context(
-                Product.objects.filter(active=True, sold=False)
+                publicly_visible_products(Product.objects.filter(active=True, sold=False))
             )
             .order_by("-created_at")[:50]
         )
@@ -390,9 +399,13 @@ class FlashDealsListAPIView(ListAPIView):
         return (
             with_rating_aggregates(
                 with_listing_context(
-                    Product.objects.filter(active=True, sold=False, original_price__gt=0)
-                    .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
-                    .filter(original_price__gt=models.F("price"))
+                    publicly_visible_products(
+                        Product.objects.filter(
+                            active=True, sold=False, original_price__gt=0
+                        )
+                        .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
+                        .filter(original_price__gt=models.F("price"))
+                    )
                 )
             )
             .order_by("-promoted", "-boost_level", "price")[:50]
@@ -418,7 +431,9 @@ class RateProductAPIView(APIView):
 
     def post(self, request, product_slug, *args, **kwargs):
         product = get_object_or_404(
-            Product, product_slug=product_slug, active=True
+            publicly_visible_products(Product.objects.all()),
+            product_slug=product_slug,
+            active=True,
         )
 
         if product.product_user_id == request.user.id:
@@ -476,7 +491,11 @@ class ProductsDetailAPIView(RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return (
-            with_rating_aggregates(with_listing_context(Product.objects.all()))
+            with_rating_aggregates(
+                with_listing_context(
+                    visible_products_for(Product.objects.all(), self.request.user)
+                )
+            )
             .order_by("-created_at")
         )
 
@@ -641,7 +660,9 @@ class FavoriteProductsListAPIView(ListAPIView):
     def get_queryset(self):
         return (
             with_listing_context(
-                self.request.user.favorite_products.filter(active=True, sold=False)
+                publicly_visible_products(
+                    self.request.user.favorite_products.filter(active=True, sold=False)
+                )
             )
             .order_by("-created_at")
         )
@@ -662,7 +683,9 @@ class RecentlyViewedProductsListAPIView(ListAPIView):
     def get_queryset(self):
         return (
             with_listing_context(
-                self.request.user.viewed_products.filter(active=True, sold=False)
+                publicly_visible_products(
+                    self.request.user.viewed_products.filter(active=True, sold=False)
+                )
             )
             .order_by("-created_at")
         )
@@ -687,7 +710,9 @@ class ReportProductAPIView(CreateAPIView):
 
     def post(self, request, product_slug, *args, **kwargs):
         product = get_object_or_404(
-            Product, product_slug=product_slug, active=True
+            publicly_visible_products(Product.objects.all()),
+            product_slug=product_slug,
+            active=True,
         )
 
         serializer = self.get_serializer(

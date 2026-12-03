@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from NaijaBay.pagination import StandardPagination
+from NaijaBay.queryset_helper import publicly_visible_products
 from .models import Product, Offer, CallbackRequest, ProductVideo
 
 
@@ -46,8 +47,12 @@ class ProductOffersAPIView(ListAPIView, CreateAPIView):
     def perform_create(self, serializer):
         from django.utils import timezone
         from datetime import timedelta
+        product = get_object_or_404(
+            publicly_visible_products(Product.objects.all()),
+            product_slug=self.kwargs["product_slug"],
+        )
         serializer.save(
-            product=self.get_product(),
+            product=product,
             buyer=self.request.user,
             status="pending",
             expires_at=timezone.now() + timedelta(days=7),
@@ -81,8 +86,12 @@ class CallbackCreateAPIView(CreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def perform_create(self, serializer):
+        product = get_object_or_404(
+            publicly_visible_products(Product.objects.all()),
+            product_slug=self.kwargs["product_slug"],
+        )
         serializer.save(
-            product=get_object_or_404(Product, product_slug=self.kwargs["product_slug"]),
+            product=product,
             user=self.request.user,
             status="pending",
         )
@@ -139,7 +148,12 @@ class ProductVideoListAPIView(ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        return ProductVideo.objects.filter(product__product_slug=self.kwargs["product_slug"]).order_by("created_at")
+        return ProductVideo.objects.filter(
+            product__product_slug=self.kwargs["product_slug"],
+            product__is_draft=False,
+            product__moderation_status="approved",
+            product__active=True,
+        ).order_by("created_at")
 
 
 @extend_schema_view(post=extend_schema(tags=["Videos"], operation_id="Upload ad video"))
@@ -158,3 +172,48 @@ class ProductVideoUploadAPIView(CreateAPIView):
         from NaijaBay.media import queue_pending_media
 
         queue_pending_media(serializer.context, instance)
+
+from rest_framework.permissions import IsAdminUser
+from products.serializers import ProductSerializer
+
+
+@extend_schema_view(get=extend_schema(tags=["Moderation"], operation_id="Moderation queue"))
+class ModerationQueueListAPIView(ListAPIView):
+    """Staff-only queue of listings waiting for moderation."""
+
+    serializer_class = ProductSerializer
+    permission_classes = [IsAuthenticated, IsAdminUser]
+    pagination_class = StandardPagination
+
+    def get_queryset(self):
+        from NaijaBay.queryset_helper import with_listing_context
+
+        qs = with_listing_context(Product.objects.all()).order_by("-created_at")
+        status_filter = (self.request.query_params.get("status") or "pending").lower()
+        if status_filter in {"pending", "approved", "rejected"}:
+            qs = qs.filter(moderation_status=status_filter)
+        draft = self.request.query_params.get("is_draft")
+        if draft is not None:
+            qs = qs.filter(is_draft=draft.lower() in {"1", "true", "yes"})
+        return qs
+
+
+@extend_schema_view(post=extend_schema(tags=["Moderation"], operation_id="Moderate product"))
+class ModerationActionAPIView(APIView):
+    """Staff approve/reject a product listing."""
+
+    permission_classes = [IsAuthenticated, IsAdminUser]
+
+    def post(self, request, product_slug):
+        product = get_object_or_404(Product, product_slug=product_slug)
+        action = request.data.get("action")
+        if action not in {"approve", "reject"}:
+            return Response(
+                {"detail": "action must be 'approve' or 'reject'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        product.moderation_status = "approved" if action == "approve" else "rejected"
+        if action == "approve":
+            product.is_draft = False
+        product.save(update_fields=["moderation_status", "is_draft", "updated_at"])
+        return Response(ProductSerializer(product, context={"request": request}).data)

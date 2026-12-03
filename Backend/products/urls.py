@@ -5,6 +5,8 @@ from .api_extra import (
     CallbackCreateAPIView,
     ProductVideoListAPIView,
     ProductVideoUploadAPIView,
+    ModerationQueueListAPIView,
+    ModerationActionAPIView,
 )
 from .views import (
     products_list_view,
@@ -38,6 +40,8 @@ urlpatterns = [
     path('favorites/', favorite_products_view, name='favorite-products'),  # current user's favorites
     path('recently-viewed/', recently_viewed_products_view, name='recently-viewed-products'),  # view history
     path('report/<slug:product_slug>/', report_product_view, name='report-product'),  # report abuse
+    path('moderation/queue/', ModerationQueueListAPIView.as_view(), name='moderation-queue'),
+    path('moderation/<slug:product_slug>/action/', ModerationActionAPIView.as_view(), name='moderation-action'),
     path('detail/<slug:product_slug>/', products_detail_view, name='product-detail'),  # product detail
     path('<slug:product_slug>/offers/', ProductOffersAPIView.as_view(), name='product-offers'),
     path('offers/<int:pk>/respond/', OfferRespondAPIView.as_view(), name='offer-respond'),

@@ -26,6 +26,8 @@ class ProductAdmin(admin.ModelAdmin):
         "quantity",
         "favorites_count_display",
         "views_count_display",
+        "moderation_status",
+        "is_draft",
         "promoted",
         "delivery_available",
         "active",
@@ -39,6 +41,8 @@ class ProductAdmin(admin.ModelAdmin):
         "sold",
         "promoted",
         "delivery_available",
+        "moderation_status",
+        "is_draft",
         "category",
         "sub_category",
         "condition",
@@ -63,6 +67,22 @@ class ProductAdmin(admin.ModelAdmin):
     autocomplete_fields = ("product_user",)
     list_select_related = ("product_user",)
     inlines = [ProductAttributeInline]
+    actions = ["approve_products", "reject_products", "mark_draft_products"]
+
+    @admin.action(description=_("Approve selected products"))
+    def approve_products(self, request, queryset):
+        updated = queryset.update(moderation_status="approved", is_draft=False)
+        self.message_user(request, f"{updated} product(s) approved.")
+
+    @admin.action(description=_("Reject selected products"))
+    def reject_products(self, request, queryset):
+        updated = queryset.update(moderation_status="rejected")
+        self.message_user(request, f"{updated} product(s) rejected.")
+
+    @admin.action(description=_("Mark selected products as draft"))
+    def mark_draft_products(self, request, queryset):
+        updated = queryset.update(is_draft=True)
+        self.message_user(request, f"{updated} product(s) marked draft.")
 
 
     @admin.display(description=_("Owner"))

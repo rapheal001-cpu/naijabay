@@ -24,6 +24,22 @@ LISTING_PREFETCH = (
     "ratings",
 )
 
+PUBLIC_PRODUCT_Q = Q(is_draft=False, moderation_status="approved")
+
+
+def publicly_visible_products(queryset):
+    """Rows a stranger may see: approved, not a draft."""
+    return queryset.filter(PUBLIC_PRODUCT_Q)
+
+
+def visible_products_for(queryset, user):
+    """Owner/staff see all their rows; everyone else sees public rows only."""
+    if user and user.is_authenticated and user.is_staff:
+        return queryset
+    if user and user.is_authenticated:
+        return queryset.filter(PUBLIC_PRODUCT_Q | Q(product_user=user))
+    return queryset.filter(PUBLIC_PRODUCT_Q)
+
 
 def _attribute_values_prefetch():
     """Attribute rows with their definitions, as an in-memory list.
