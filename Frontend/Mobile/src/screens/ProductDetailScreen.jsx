@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { Screen } from '../components/Screen';
 import { ErrorView, LoadingView } from '../components/StateViews';
@@ -7,6 +8,8 @@ import { api } from '../lib/api';
 
 export default function ProductDetailScreen({ route, navigation }) {
   const { slug } = route.params || {};
+  const qc = useQueryClient();
+  const [cartMsg, setCartMsg] = useState('');
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['product', slug],
     queryFn: async () => {
@@ -14,6 +17,11 @@ export default function ProductDetailScreen({ route, navigation }) {
       return res.data;
     },
     enabled: Boolean(slug),
+  });
+  const addToCart = useMutation({
+    mutationFn: async (productId) => (await api.post('/orders/cart/items/', { product_id: productId, quantity: 1 })).data,
+    onSuccess: () => { setCartMsg('Added to cart'); qc.invalidateQueries({ queryKey: ['cart'] }); setTimeout(() => setCartMsg(''), 2000); },
+    onError: (err) => { setCartMsg(err?.message || 'Could not add to cart'); setTimeout(() => setCartMsg(''), 2500); },
   });
 
   if (isLoading) return <LoadingView label="Loading listing..." />;
@@ -40,6 +48,15 @@ export default function ProductDetailScreen({ route, navigation }) {
             <Text className="text-sm font-bold text-slate-900">Description</Text>
             <Text className="mt-2 text-sm leading-6 text-slate-600">{item.description || 'No description provided.'}</Text>
           </View>
+
+          {item.is_purchasable && !item.sold ? (
+            <View className="mt-4">
+              <Pressable disabled={addToCart.isPending} onPress={() => addToCart.mutate(item.id)} className={`items-center rounded-xl py-3.5 ${addToCart.isPending ? 'bg-slate-300' : 'bg-brand'}`}>
+                <Text className="font-bold text-white">{addToCart.isPending ? 'Adding...' : 'Add to Cart'}</Text>
+              </Pressable>
+              {cartMsg ? <Text className="mt-2 text-center text-xs font-semibold text-slate-600">{cartMsg}</Text> : null}
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </Screen>

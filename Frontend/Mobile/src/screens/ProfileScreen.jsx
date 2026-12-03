@@ -4,7 +4,7 @@ import { Screen } from '../components/Screen';
 import { signOut } from '../store/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 
-export default function ProfileScreen() {
+export default function ProfileScreen({ navigation }) {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
 
@@ -16,6 +16,13 @@ export default function ProfileScreen() {
           <Text className="text-lg font-bold text-slate-900">{user?.username || user?.email || 'User'}</Text>
           <Text className="mt-1 text-sm text-slate-500">{user?.email || ''}</Text>
         </View>
+
+        <Pressable onPress={() => navigation.navigate('Cart')} className="mt-6 items-center rounded-xl border border-slate-200 bg-white py-3.5">
+          <Text className="font-semibold text-slate-800">Cart</Text>
+        </Pressable>
+        <Pressable onPress={() => navigation.navigate('Orders')} className="mt-3 items-center rounded-xl border border-slate-200 bg-white py-3.5">
+          <Text className="font-semibold text-slate-800">My Orders</Text>
+        </Pressable>
 
         <Pressable
           onPress={() => dispatch(signOut())}
