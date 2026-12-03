@@ -264,8 +264,9 @@ are the individual pieces `seed_all` composes.
   needed, require a migration and a product decision first.
 - **Facet counts are per-request** — correct but not cached; a Redis layer
   for facets is a future optimization, not a bug.
-- **Threads longer than 100 messages** cap at the messages `page_size`
-  (100); older history needs an older-messages fetch UI.
+- **Large chat threads** - messages are paginated (API `page_size` up to
+  100). The web chat includes a "Load older messages" control; mobile chat
+  should be brought to the same parity.
 - **Mobile app** - `Frontend/Mobile/` is an Expo/React Native scaffold with
   core flows (auth, home, search, detail, cart/checkout/orders, post ad,
   messages, profile); it is not full feature parity with the web app.
