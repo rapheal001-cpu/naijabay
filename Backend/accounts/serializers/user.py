@@ -1,8 +1,10 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
 from accounts.models import User
 from products.serializers import ProductSerializer
 from phonenumber_field.serializerfields import PhoneNumberField
+from NaijaBay.upload_security import validate_upload_content
 from NaijaBay.utils import (
     FILE_UPLOAD_ALLOWED_EXTENSIONS,
     STATE_CHOICES,
@@ -109,6 +111,10 @@ class CustomUserSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     "This image size is too large. Max size is 2MB."
                 )
+            try:
+                return validate_upload_content(avatar, kind="image", label="Avatar")
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError(exc.messages) from exc
 
         return avatar
 

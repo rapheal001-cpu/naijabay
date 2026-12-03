@@ -5,7 +5,8 @@ Base: `/api/v1/`, trailing slash enforced. Auth: JWT in `access_token` /
 default is `IsAuthenticated`.
 
 Docs UI: `/api/v1/docs/` · schema: `/api/v1/schema/` · ReDoc: `/api/v1/redoc/`.
-The browsable API and auth UI exist only when `DEBUG=True`.
+These three are **public** in every environment (no auth, no throttling). The
+browsable API and auth UI exist only when `DEBUG=True`.
 
 ## Conventions
 
@@ -227,3 +228,10 @@ Responses are polymorphic on `mode`:
 - `s3` + `strategy: multipart` → upload parts via `part-url`, then `complete`.
 
 Domain endpoints accept the returned storage key instead of a file: `image_key` (product images), `video_key` (ad videos), `selfie_key` / `document_key` (Verified ID), `attachment_url` (chat). Keys are validated for ownership + purpose by `NaijaBay.direct_uploads`.
+
+Uploaded content is inspected by magic bytes (`NaijaBay/upload_security.py`),
+not just by filename or Content-Type. Images are re-encoded from pixels to drop
+metadata and appended payloads; script/executable markers are rejected. Files
+received by the app server are stored under UUID names. Direct uploads bypass
+Django, so a Celery task (`NaijaBay.tasks.verify_media_upload`) checks stored
+bytes after upload and deletes mismatches — it requires a running worker.

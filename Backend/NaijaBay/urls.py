@@ -5,11 +5,7 @@ from django.urls import (
 )
 from django.conf import settings
 from django.conf.urls.static import static
-from drf_spectacular.views import (
-    SpectacularAPIView,
-    SpectacularSwaggerView,
-    SpectacularRedocView,
-)
+from NaijaBay.views import PublicRedocView, PublicSchemaView, PublicSwaggerView
 from NaijaBay.utils import API_VERSION
 from NaijaBay.media_uploads import (
     upload_initiate_view,
@@ -33,7 +29,7 @@ urlpatterns = [
     path(f'{API_VERSION}storage/media/uploads/parts/', upload_parts_list_view, name='media-upload-parts'),
     path(f'{API_VERSION}storage/media/uploads/complete/', upload_complete_view, name='media-upload-complete'),
     path(f'{API_VERSION}storage/media/uploads/abort/', upload_abort_view, name='media-upload-abort'),
-    path(f'{API_VERSION}schema/', SpectacularAPIView.as_view(), name='schema'),
-    path(f'{API_VERSION}docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
-    path(f'{API_VERSION}redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
+    path(f'{API_VERSION}schema/', PublicSchemaView.as_view(), name='schema'),
+    path(f'{API_VERSION}docs/', PublicSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    path(f'{API_VERSION}redoc/', PublicRedocView.as_view(url_name='schema'), name='redoc'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

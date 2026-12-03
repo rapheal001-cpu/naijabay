@@ -1,4 +1,5 @@
 from decimal import Decimal
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import models
 from django.utils import timezone
 from rest_framework import serializers
@@ -12,6 +13,7 @@ from django.db.models import Q
 from core.models import AttributeDefinition, Category, City, State, SubCategory
 from .models import Product, ProductAttribute, ProductImage, ProductReport, ProductRating
 from phonenumber_field.serializerfields import PhoneNumberField
+from NaijaBay.upload_security import validate_upload_content
 from NaijaBay.utils import (
     CONTACT_METHOD_CHOICES,
     FILE_UPLOAD_ALLOWED_EXTENSIONS,
@@ -723,6 +725,11 @@ class ProductImageSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 f"Max image size is 2MB. This file is {mb:.1f}MB"
             )
+
+        try:
+            image = validate_upload_content(image, kind="image", label="Image")
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
 
         try:
             image.seek(0)

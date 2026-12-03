@@ -19,7 +19,10 @@ except ImportError:  # optional in development; required only for S3 storage
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.db import transaction
 from PIL import Image, UnidentifiedImageError
+
+from .upload_security import validate_upload_content
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +53,22 @@ VIDEO_CONTENT_TYPES = frozenset(
 )
 IMAGE_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png"})
 VIDEO_EXTENSIONS = frozenset({".mp4", ".webm", ".mov", ".mkv", ".m4a", ".mp3"})
+
+# Model fields that can hold media, mapped to the purpose used when the file
+# was uploaded. Used to queue post-upload verification on commit.
+MEDIA_PURPOSES_BY_MODEL = {
+    "accounts.user": (("avatar", "user-avatar"),),
+    "accounts.store": (
+        ("logo", "store-logo"),
+        ("banner", "store-banner"),
+    ),
+    "accounts.verificationrequest": (
+        ("selfie", "verification-selfie"),
+        ("document", "verification-document"),
+    ),
+    "products.productimage": (("image", "product-image"),),
+    "products.productvideo": (("video", "ad-video"),),
+}
 
 MAX_IMAGE_SIZE = 2 * 1024 * 1024        # 2 MB — matches product image limits
 MAX_VIDEO_SIZE = 100 * 1024 * 1024      # 100 MB — marketplace ad videos / voice notes
@@ -156,6 +175,43 @@ def read_media_bytes(name: str) -> bytes:
         return handle.read()
 
 
+def queue_pending_media(context: dict[str, Any] | None = None, instance=None) -> None:
+    """Queue verification of media saved via direct (S3/Cloudinary) upload.
+
+    Direct uploads never pass through Django, so the bytes are checked after
+    the object lands in storage. Extra items can be supplied through
+    ``context['pending_media']`` as ``{'name': ..., 'purpose': ...}``.
+    """
+    context = context or {}
+    pending = list(context.get("pending_media", []))
+
+    if instance is not None and hasattr(instance, "_meta"):
+        for field_name, purpose in MEDIA_PURPOSES_BY_MODEL.get(
+            instance._meta.label_lower, ()
+        ):
+            name = getattr(getattr(instance, field_name, None), "name", "")
+            if name:
+                pending.append({"name": name, "purpose": purpose})
+
+    seen: set[tuple[str, str]] = set()
+    for item in pending:
+        name = str(item.get("name") or "").strip()
+        purpose = item.get("purpose")
+        if not name or not purpose or (name, purpose) in seen:
+            continue
+        seen.add((name, purpose))
+
+        def enqueue(name=name, purpose=purpose):
+            try:
+                from .tasks import verify_media_upload
+
+                verify_media_upload.delay(name, purpose)
+            except Exception:
+                logger.exception("verify_media_upload could not be queued for %s", name)
+
+        transaction.on_commit(enqueue)
+
+
 
 def validate_image_upload(value, *, label: str = "Image", max_size: int | None = None):
     if value is None or isinstance(value, str):
@@ -177,7 +233,16 @@ def validate_image_upload(value, *, label: str = "Image", max_size: int | None =
     finally:
         if hasattr(value, "seek"):
             value.seek(0)
-    return value
+    # Reject renamed scripts/HTML and rebuild the image from pixels so EXIF,
+    # comments and appended payloads are discarded.
+    return validate_upload_content(value, kind="image", label=label)
+
+
+def validate_document_upload(value, *, label: str = "Document"):
+    """Validate KYC selfies and ID documents before they are stored."""
+    if value is None or isinstance(value, str):
+        return value
+    return validate_upload_content(value, kind="document", label=label)
 
 
 def validate_video_upload(value, *, label: str = "Video"):
@@ -187,4 +252,5 @@ def validate_video_upload(value, *, label: str = "Video"):
         raise ValueError(f"{label} format is not supported.")
     if getattr(value, "size", 0) > MAX_VIDEO_SIZE:
         raise ValueError(f"{label} is too large (max 100MB).")
-    return value
+    # Extension and Content-Type are attacker-controlled; check real bytes.
+    return validate_upload_content(value, kind="video", label=label)

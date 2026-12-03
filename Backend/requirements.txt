@@ -48,3 +48,6 @@ channels==4.3.2
 channels-redis==4.3.0
 daphne==4.2.3
 django-axes==9.0.0
+celery==5.6.3
+kombu==5.6.2
+redis==8.1.0

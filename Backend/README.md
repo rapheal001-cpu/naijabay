@@ -138,6 +138,20 @@ the source of truth and is the fallback when a socket is unavailable.
 - `GET /api/v1/docs/`
 - `GET /api/v1/redoc/`
 
+All three are public in every environment (`AllowAny`, no authentication, no
+throttling) so anyone can discover the API without an account.
+
+## Media security and background work
+
+- `NaijaBay/upload_security.py` validates real file content (magic bytes),
+  scans for embedded scripts/executables and re-encodes images from pixels.
+- All server-received media fields use UUID `upload_to()` names.
+- Direct S3/Cloudinary uploads are verified after upload by
+  `NaijaBay.tasks.verify_media_upload`, which deletes objects whose bytes do
+  not match the declared purpose. Start a Celery worker
+  (`celery -A NaijaBay worker -l info`) — see
+  [DEVELOPMENT.md](DEVELOPMENT.md#uploads-and-background-work).
+
 ## Security and rate limiting
 
 The project uses DRF throttling to protect public and authenticated endpoints. The active scopes are defined centrally in the Django settings and include:

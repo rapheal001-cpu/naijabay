@@ -122,7 +122,14 @@ callbacks require a reachable HTTPS URL — record them from
 ### Storage
 `local` = `mediafiles/` on disk. `cloudinary`/`s3` = direct browser→provider
 uploads with signed params; the backend stores only the key. Never enable AWS
-backends in development.
+backends in development. S3 uploads set an explicit `Content-Type`, and all
+server-received media is stored under a UUID name.
+
+Uploads are checked by **content** (`NaijaBay/upload_security.py`), not just by
+extension: magic bytes identify images/video/audio, images are re-encoded to
+drop metadata and appended payloads, and embedded script/executable markers are
+rejected. Direct-to-storage uploads are verified after upload by the Celery task
+`NaijaBay.tasks.verify_media_upload` — run a worker wherever the API runs.
 
 ### Database setup
 `python manage.py migrate` — fresh DBs use the single `0001_cutover_baseline`
@@ -141,6 +148,8 @@ cookies are scope-bound (see present-day notes on local auth).
 Frontend: `npm run lint`, `npm run build`.
 
 ### Security notes
+- API schema and docs (`/api/v1/schema/`, `/api/v1/docs/`, `/api/v1/redoc/`)
+  are public in every environment and are not throttled.
 - Never commit `.env` / `.env.production` (root `gitignore` covers them).
 - Rotate the dev `SECRET_KEY` if it was ever shared; rotate **all** payment/
   storage secrets on any suspected leak.

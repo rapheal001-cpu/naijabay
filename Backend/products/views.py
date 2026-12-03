@@ -576,6 +576,16 @@ class ProductImageCreateAPIView(CreateAPIView):
                 )
             created.append(serializer.data)
 
+            from NaijaBay.media import queue_pending_media
+
+            queue_pending_media(
+                {
+                    "pending_media": [
+                        {"name": str(obj.image.name), "purpose": "product-image"}
+                    ]
+                }
+            )
+
         return Response(created, status=status.HTTP_201_CREATED)
 
 create_product_images_view = ProductImageCreateAPIView.as_view()

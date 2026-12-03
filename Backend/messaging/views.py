@@ -157,6 +157,15 @@ class MessageListCreateAPIView(ListCreateAPIView):
             read=True
         )
 
+        attachment = str(message.attachment_url or "").strip()
+        if attachment and not attachment.startswith(("http://", "https://")):
+            from NaijaBay.media import queue_pending_media
+
+            purpose = "chat-image" if message.attachment_type == "image" else "chat-audio"
+            queue_pending_media(
+                {"pending_media": [{"name": attachment, "purpose": purpose}]}
+            )
+
         output = MessageSerializer(message, context={"request": request})
         return Response(output.data, status=status.HTTP_201_CREATED)
 

@@ -156,9 +156,14 @@ do not edge-cache them without preserving the filter query string.
 ## 9. Workers and scheduled jobs
 
 Boost expiry is checked on read (`expire_boosts_if_due`) with a 60-second
-cache guard, so no worker is required. If you add Celery later for
-emails/thumbnails, it is a new service, not a bottleneck remover — add it
-only when a user-facing flow needs background work.
+cache guard, so it needs no worker.
+
+A Celery worker **is required** for media verification: direct S3/Cloudinary
+uploads never pass through Django, so `NaijaBay.tasks.verify_media_upload`
+checks the stored bytes against the declared purpose and deletes mismatches.
+Run `celery -A NaijaBay worker -l info` (with `CELERY_BROKER_URL` pointing at
+Redis) wherever the API runs. Without a worker, verification tasks queue but
+never execute.
 
 ---
 

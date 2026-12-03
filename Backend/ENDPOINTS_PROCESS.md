@@ -161,3 +161,8 @@ All require authentication. `POST /initiate/` accepts
 response on `mode` (`local` | `cloudinary` | `s3` with `post`/`multipart`).
 Multipart helpers: `/parts/`, `/part-url/`, `/complete/`, `/abort/`.
 Full details: [ENDPOINTS.md](ENDPOINTS.md#media-uploads-skillstream-pattern).
+
+Content is validated by magic bytes and embedded-payload scanning; images are
+re-encoded from pixels. Files that pass through Django are saved under UUID
+names. Because direct uploads skip Django, `NaijaBay.tasks.verify_media_upload`
+verifies stored bytes on commit and deletes mismatches (needs a Celery worker).

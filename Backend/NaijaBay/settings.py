@@ -358,7 +358,7 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "NaijaBay API",
     "DESCRIPTION": "NaijaBay Marketplace API — accounts, products, orders and payments.",
     "VERSION": "1.0.0",
-    "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_INCLUDE_SCHEMA": True,
     "SCHEMA_PATH_PREFIX": "/api/v1",
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
     "SERVE_AUTHENTICATION": ["auth_kit.authentication.JWTCookieAuthentication"],
@@ -533,6 +533,13 @@ LOGGING = {
 
 
 REDIS_URL = config("REDIS_URL", cast=str, default="redis://127.0.0.1:6379/0")
+
+# Celery uses Redis for both the broker and task results. Post-upload media
+# verification is queued on commit, so a worker must be running for it to run.
+CELERY_BROKER_URL = config("CELERY_BROKER_URL", cast=str, default=REDIS_URL)
+CELERY_RESULT_BACKEND = config("CELERY_RESULT_BACKEND", cast=str, default=REDIS_URL)
+CELERY_TASK_ALWAYS_EAGER = config("CELERY_TASK_ALWAYS_EAGER", cast=bool, default=False)
+CELERY_TASK_ACKS_LATE = True
 
 if IS_PRODUCTION:
     CACHES = {

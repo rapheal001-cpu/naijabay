@@ -233,6 +233,10 @@ class StoreCreateAPIView(CreateAPIView):
         )
         store = serializer.save(user=request.user)
 
+        from NaijaBay.media import queue_pending_media
+
+        queue_pending_media(serializer.context, store)
+
         if name_changed:
             store.slug = ""
             store.save(update_fields=["slug"])
@@ -282,6 +286,11 @@ class StoreDetailAPIView(RetrieveUpdateDestroyAPIView):
 
         name_changed = "name" in serializer.validated_data
         store = serializer.save()
+
+        from NaijaBay.media import queue_pending_media
+
+        queue_pending_media(serializer.context, store)
+
         if name_changed:
             store.slug = ""
             store.save(update_fields=["slug"])

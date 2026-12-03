@@ -174,7 +174,11 @@ class VerificationRequestCreateAPIView(CreateAPIView):
             data["selfie"] = selfie_key
         if document_key:
             data["document"] = document_key
-        serializer.save(user=self.request.user, status="pending", **data)
+        instance = serializer.save(user=self.request.user, status="pending", **data)
+
+        from NaijaBay.media import queue_pending_media
+
+        queue_pending_media(serializer.context, instance)
 
 
 @extend_schema_view(get=extend_schema(tags=["Verification"], operation_id="My verification status"))

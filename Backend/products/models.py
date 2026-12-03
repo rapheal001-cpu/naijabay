@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from phonenumber_field.modelfields import PhoneNumberField
 from accounts.models import User
 from core.models import AttributeDefinition, Category, City, State, SubCategory
+from NaijaBay.upload_security import upload_to as secure_upload_to
 from NaijaBay.utils import (
     CONDITION_CHOICES,
     CATEGORY_CHOICES,
@@ -281,7 +282,7 @@ class ProductImage(models.Model):
         verbose_name=_("Product"),
         db_index=True,
     )
-    image = models.ImageField(_("Product Image"), upload_to=product_images_upload_path)
+    image = models.ImageField(_("Product Image"), upload_to=secure_upload_to("products/images/"))
     created_at = models.DateTimeField(_("Created At"), auto_now_add=True)
 
     def __str__(self):
@@ -454,7 +455,7 @@ class ProductVideo(models.Model):
     product = models.ForeignKey(
         Product, on_delete=models.CASCADE, related_name="videos", verbose_name=_("Product")
     )
-    video = models.FileField(_("Video"), upload_to="products/videos/")
+    video = models.FileField(_("Video"), upload_to=secure_upload_to("products/videos/"))
     title = models.CharField(_("Title"), max_length=100, blank=True)
     created_at = models.DateTimeField(_("Created At"), auto_now_add=True)
 

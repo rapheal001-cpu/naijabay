@@ -125,6 +125,39 @@ Contains the chat application module and its routing/views for message-related f
 
 Contains the main Django config, settings, REST framework configuration, and project-wide throttling and utility definitions.
 
+## Uploads and background work
+
+All media uploads go through one contract under `/api/v1/storage/media/uploads/`
+(`initiate`, `part-url`, `parts`, `complete`, `abort`). Depending on
+`MEDIA_STORAGE_BACKEND`, `initiate` returns `local`, `cloudinary`, or `s3`, and
+the domain endpoints accept the returned object key (`image_key`, `video_key`,
+`selfie_key`, `document_key`, `attachment_url`) instead of a file.
+
+Content validation (`NaijaBay/upload_security.py`):
+
+- Files are identified by **magic bytes**, not by filename or client-supplied
+  `Content-Type`. A script renamed to `.mp4` is rejected.
+- Images (product photos, avatars, store logo/banner, chat images) are decoded
+  and re-encoded from pixels, dropping EXIF, comments and appended payloads.
+- Video/audio uploads must start with a recognised MP4/MOV/WebM/MKV/MP3/M4A
+  signature; head and tail are scanned for HTML/script/executable markers.
+- KYC selfies/documents are image-only (5 MB cap) and pass through the same
+  content inspection.
+- Files received by the app server are stored under a UUID name via
+  `NaijaBay.upload_security.upload_to()` on every media field.
+
+Direct uploads bypass Django entirely. A Celery task,
+`NaijaBay.tasks.verify_media_upload`, therefore runs on commit after a model is
+saved, reads the stored bytes, and deletes objects whose real contents do not
+match the declared purpose. **A worker must be running** for this to happen:
+
+```bash
+celery -A NaijaBay worker -l info
+```
+
+`CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND` default to `REDIS_URL`. Set
+`CELERY_TASK_ALWAYS_EAGER=True` only for local debugging (it runs tasks inline).
+
 ## Troubleshooting checklist
 
 If the backend does not start correctly, verify the following:

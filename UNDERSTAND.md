@@ -219,6 +219,16 @@ registered in the Paystack dashboard — see [Backend/PRODUCTION.md](Backend/PRO
   image uploads never block on the app server. Progress is streamed back to
   the Sell form and the chat composer, with a server-upload fallback when
   the direct path is unreachable.
+- **Content checks**: `NaijaBay/upload_security.py` inspects magic bytes
+  (JPEG/PNG, MP4/MOV/WebM/MKV, MP3/M4A), scans head/tail for script or
+  executable markers, and re-encodes images from pixels to strip metadata and
+  appended payloads. Extension and Content-Type are never trusted alone.
+- **Names**: every file stored through Django gets a UUID name via
+  `upload_to()`; direct-upload keys are already UUID-based and namespaced per
+  user and purpose.
+- **Verification**: direct uploads never reach Django, so
+  `NaijaBay.tasks.verify_media_upload` checks the stored bytes on commit after
+  a model save and deletes mismatches. It needs a running Celery worker.
 
 ## 12. Caching and the N+1 rule
 

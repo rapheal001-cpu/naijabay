@@ -16,7 +16,8 @@
 | `CSRF_TRUSTED_ORIGINS` | yes | Web app origin(s) |
 | `CORS_ALLOWED_ORIGINS` | yes | Web app origin(s) |
 | `DATABASE_URL` | yes | PostgreSQL URL (SQLite is dev-only) |
-| `REDIS_URL` | yes | Redis for Channels layer + cache |
+| `REDIS_URL` | yes | Redis for Channels layer + cache + Celery broker |
+| `CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND` | no | Default to `REDIS_URL`; override if the worker uses a different Redis DB |
 | `MEDIA_STORAGE_BACKEND` | yes | `cloudinary` or `s3` (never AWS in dev) |
 | `CLOUDINARY_CLOUD_NAME` / `API_KEY` / `API_SECRET` | when cloudinary | Cloudinary credentials |
 | `AWS_*` bucket settings | when s3 | S3/R2 credentials + bucket CORS |
@@ -25,6 +26,11 @@
 | `FRONTEND_URL` | yes | Web app URL for email links |
 
 Invalid storage backends fail at startup — they never silently fall back.
+
+**Run a Celery worker** alongside the API:
+`celery -A NaijaBay worker -l info`. Post-upload media verification is queued on
+commit; without a worker the tasks accumulate and malicious direct uploads are
+never removed. The schema and docs endpoints are public by design.
 
 ## Paystack setup (one-time, platform owner)
 

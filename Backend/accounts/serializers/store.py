@@ -1,8 +1,10 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
 
 from accounts.models import Store, User
 from products.models import Product
+from NaijaBay.upload_security import validate_upload_content
 from NaijaBay.utils import FILE_UPLOAD_ALLOWED_EXTENSIONS, STATE_CHOICES
 
 
@@ -180,7 +182,10 @@ class StoreCreateSerializer(serializers.ModelSerializer):
             )
         if image.size > 2 * 1024 * 1024:
             raise serializers.ValidationError(f"{label} must be smaller than 2MB.")
-        return image
+        try:
+            return validate_upload_content(image, kind="image", label=label)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
 
     def validate_logo(self, value):
         return self._validate_image(value, "Logo")

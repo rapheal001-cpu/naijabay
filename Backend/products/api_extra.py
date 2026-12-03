@@ -96,6 +96,17 @@ class ProductVideoSerializer(serializers.ModelSerializer):
         fields = ["id", "product", "video", "video_key", "title", "created_at"]
         read_only_fields = ["id", "product", "created_at"]
 
+    def validate_video(self, value):
+        if value is None or isinstance(value, str):
+            return value
+        from django.core.exceptions import ValidationError as DjangoValidationError
+        from NaijaBay.upload_security import validate_upload_content
+
+        try:
+            return validate_upload_content(value, kind="video", label="Video")
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
+
     def validate(self, attrs):
         from django.core.files.storage import default_storage
         from NaijaBay.direct_uploads import is_own_direct_upload_key
@@ -142,4 +153,8 @@ class ProductVideoUploadAPIView(CreateAPIView):
             Product, product_slug=self.kwargs["product_slug"], product_user=self.request.user
         )
         key = serializer.validated_data.pop("video_key", None)
-        serializer.save(product=product, **({"video": key} if key else {}))
+        instance = serializer.save(product=product, **({"video": key} if key else {}))
+
+        from NaijaBay.media import queue_pending_media
+
+        queue_pending_media(serializer.context, instance)

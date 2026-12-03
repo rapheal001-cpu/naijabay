@@ -729,7 +729,7 @@ class ListQueryCountTests(ProductAPITestCase):
         from django.core.files.storage import default_storage
 
         product = make_product(self.seller)
-        key = f"naijabay/{self.seller.pk}/0123abcd.jpg"
+        key = f"products/images/{self.seller.pk}/0123abcd.jpg"
         default_storage.save(key, ContentFile(PNG_BYTES))
         self.client.force_authenticate(self.seller)
         response = self.client.post(
@@ -748,7 +748,7 @@ class ListQueryCountTests(ProductAPITestCase):
         self.client.force_authenticate(self.seller)
         response = self.client.post(
             reverse("create-product-images"),
-            {"product": product.id, "key": f"naijabay/{self.seller.pk}/never-uploaded.jpg"},
+            {"product": product.id, "key": f"products/images/{self.seller.pk}/never-uploaded.jpg"},
             format="multipart",
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)

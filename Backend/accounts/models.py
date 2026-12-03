@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.text import slugify
 from phonenumber_field.modelfields import PhoneNumberField
 from django.core.validators import validate_email, MinValueValidator, MaxValueValidator
+from NaijaBay.upload_security import upload_to as secure_upload_to
 from NaijaBay.utils import (
     NOTIFICATION_TYPES,
     STATE_CHOICES,
@@ -41,7 +42,7 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    avatar = models.ImageField(_("Avatar"), upload_to=user_avatar_upload_path, blank=True)
+    avatar = models.ImageField(_("Avatar"), upload_to=secure_upload_to("accounts/avatars/"), blank=True)
     first_name = models.CharField(_("First Name"), blank=True, max_length=20)
     last_name = models.CharField(_("Last Name"), blank=True, max_length=20)
     username = models.CharField(
@@ -143,10 +144,10 @@ class Store(models.Model):
     slug = models.SlugField(_("Store Slug"), max_length=80, unique=True, db_index=True)
     description = models.TextField(_("Store Description"), blank=True)
     logo = models.ImageField(
-        _("Store Logo"), upload_to="stores/logos/", blank=True, null=True
+        _("Store Logo"), upload_to=secure_upload_to("stores/logos/"), blank=True, null=True
     )
     banner = models.ImageField(
-        _("Store Banner"), upload_to="stores/banners/", blank=True, null=True
+        _("Store Banner"), upload_to=secure_upload_to("stores/banners/"), blank=True, null=True
     )
     verified = models.BooleanField(_("Verified Store"), default=False, db_index=True)
     state = models.CharField(
@@ -333,8 +334,8 @@ class VerificationRequest(models.Model):
     )
     id_type = models.CharField(_("ID Type"), max_length=20, choices=ID_TYPE_CHOICES)
     id_number = models.CharField(_("ID Number"), max_length=64)
-    selfie = models.ImageField(_("Selfie"), upload_to="verification/selfies/")
-    document = models.ImageField(_("ID Document"), upload_to="verification/documents/")
+    selfie = models.ImageField(_("Selfie"), upload_to=secure_upload_to("verification/selfies/"))
+    document = models.ImageField(_("ID Document"), upload_to=secure_upload_to("verification/documents/"))
     status = models.CharField(
         _("Status"), max_length=10, choices=STATUS_CHOICES,
         default="pending", db_index=True,
