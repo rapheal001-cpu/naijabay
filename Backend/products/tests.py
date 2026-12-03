@@ -773,3 +773,37 @@ class ListQueryCountTests(ProductAPITestCase):
             format="multipart",
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class ProductDetailQueryCountTests(ProductAPITestCase):
+    def test_product_detail_uses_bounded_queries(self):
+        product = make_product(self.seller)
+        # Add related data that commonly causes N+1
+        for i in range(5):
+            ProductImage.objects.create(product=product, image=f"products/images/test_{i}.jpg")
+        for i in range(3):
+            user = User.objects.create_user(email=f"fav{i}@test.com", username=f"fav{i}", password="StrongPass123!")
+            product.favorites.add(user)
+            product.views.add(user)
+
+        with CaptureQueriesContext(connection) as ctx:
+            response = self.client.get(reverse("product-detail", kwargs={"product_slug": product.product_slug}))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertLessEqual(len(ctx.captured_queries), 30, f"{len(ctx.captured_queries)} queries: possible N+1")
+
+
+class MyListingsQueryCountTests(ProductAPITestCase):
+    def test_my_listings_uses_constant_queries(self):
+        self.client.force_authenticate(self.seller)
+        for i in range(10):
+            p = make_product(self.seller, product_name=f"My Phone {i}")
+            ProductImage.objects.create(product=p, image=f"products/images/my_{i}.jpg")
+            p.favorites.add(self.buyer)
+
+        with CaptureQueriesContext(connection) as ctx:
+            response = self.client.get(reverse("my-listings"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 10)
+        self.assertLessEqual(len(ctx.captured_queries), 25, f"{len(ctx.captured_queries)} queries: N+1 regressed")

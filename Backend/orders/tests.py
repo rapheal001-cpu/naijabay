@@ -259,3 +259,56 @@ class CartSecurityTests(APITestCase):
                 format="json",
             )
             self.assertEqual(response.status_code, 400, response.data)
+
+
+class OrderDetailQueryCountTests(APITestCase):
+    def setUp(self):
+        self.seller = make_user("seller")
+        self.buyer = make_user("buyer")
+        self.product = make_product(self.seller, quantity=20)
+        self.client.force_authenticate(self.buyer)
+        cart = Cart.objects.create(user=self.buyer)
+        CartItem.objects.create(cart=cart, product=self.product, quantity=2)
+        resp = self.client.post("/api/v1/orders/checkout/", SHIPPING, format="json")
+        self.assertEqual(resp.status_code, 201)
+        self.reference = resp.data["reference"]
+
+    def test_order_detail_uses_bounded_queries(self):
+        from django.test.utils import CaptureQueriesContext
+        from django.db import connection
+
+        self.client.force_authenticate(self.buyer)
+        with CaptureQueriesContext(connection) as ctx:
+            response = self.client.get(f"/api/v1/orders/{self.reference}/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["reference"], self.reference)
+        self.assertLessEqual(len(ctx.captured_queries), 20, f"{len(ctx.captured_queries)} queries: possible N+1")
+
+
+class SalesListQueryCountTests(APITestCase):
+    def test_sales_list_uses_constant_queries(self):
+        from django.test.utils import CaptureQueriesContext
+        from django.db import connection
+
+        seller = make_user("seller")
+        buyer = make_user("buyer")
+        product = make_product(seller, quantity=100)
+        self.client.force_authenticate(buyer)
+        for _ in range(5):
+            cart = Cart.objects.get_or_create(user=buyer)[0]
+            CartItem.objects.create(cart=cart, product=product, quantity=1)
+            resp = self.client.post("/api/v1/orders/checkout/", SHIPPING, format="json")
+            self.assertEqual(resp.status_code, 201)
+            # mark paid so seller sees sales
+            from orders.models import Order
+            Order.objects.filter(reference=resp.data["reference"]).update(payment_status="paid", status="processing")
+            CartItem.objects.filter(cart__user=buyer).delete()
+
+        self.client.force_authenticate(seller)
+        with CaptureQueriesContext(connection) as ctx:
+            response = self.client.get("/api/v1/orders/sales/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 5)
+        self.assertLessEqual(len(ctx.captured_queries), 25, f"{len(ctx.captured_queries)} queries: N+1 regressed")

@@ -285,3 +285,26 @@ class AttachmentMessageTests(APITestCase):
             format="json",
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class MessageListQueryCountTests(APITestCase):
+    def setUp(self):
+        self.seller = User.objects.create_user(email="mq-s@example.com", username="mqseller", password="StrongPass123!")
+        self.buyer = User.objects.create_user(email="mq-b@example.com", username="mqbuyer", password="StrongPass123!")
+        self.product = make_product(self.seller, name="Query Count Item")
+        self.conv = Conversation.objects.create(product=self.product, buyer=self.buyer, seller=self.seller)
+        for i in range(15):
+            sender = self.buyer if i % 2 == 0 else self.seller
+            Message.objects.create(conversation=self.conv, sender=sender, body=f"Message {i}")
+
+    def test_message_list_uses_bounded_queries(self):
+        from django.test.utils import CaptureQueriesContext
+        from django.db import connection
+
+        self.client.force_authenticate(self.buyer)
+        with CaptureQueriesContext(connection) as ctx:
+            response = self.client.get(reverse("message-list-create", kwargs={"pk": self.conv.pk}))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertGreaterEqual(len(response.data["results"]), 10)
+        self.assertLessEqual(len(ctx.captured_queries), 25, f"{len(ctx.captured_queries)} queries: possible N+1")
