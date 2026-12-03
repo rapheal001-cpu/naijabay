@@ -115,14 +115,13 @@ class SafeDealConfirmAPIView(_BaseSafeDealView):
             return Response({"detail": "Only the buyer can confirm receipt."}, status=status.HTTP_403_FORBIDDEN)
         if order.escrow_status != "delivered":
             return Response({"detail": "Order has not been marked delivered."}, status=status.HTTP_400_BAD_REQUEST)
-        order.buyer_confirmed_at = timezone.now()
-        order.escrow_status = "confirmed"
-        order.payment_status = "paid"
-        order.seller_payout_at = timezone.now()
-        order.save(update_fields=[
-            "buyer_confirmed_at", "escrow_status", "payment_status", "seller_payout_at", "updated_at",
-        ])
-        return Response(SafeDealOrderSerializer(order).data)
+        return Response(
+            {
+                "detail": "Safe Deal payout release is not yet enabled. Our team will review and release funds manually.",
+                "status": "not_shipped",
+            },
+            status=status.HTTP_501_NOT_IMPLEMENTED,
+        )
 
 
 @extend_schema_view(post=extend_schema(tags=["Safe Deal"], operation_id="Report a problem"))

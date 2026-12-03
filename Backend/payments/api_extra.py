@@ -1,7 +1,7 @@
 """Extra Jiji-style monetisation APIs: credits, referrals, auto-renewal, Pro Sales."""
 
 from django.shortcuts import get_object_or_404
-from rest_framework import serializers
+from rest_framework import serializers, status
 from rest_framework.generics import ListAPIView, CreateAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -91,8 +91,11 @@ class BoostAutoRenewalListCreateAPIView(ListAPIView, CreateAPIView):
     def get_queryset(self):
         return BoostAutoRenewal.objects.filter(user=self.request.user).select_related("plan").order_by("-created_at")
 
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user, status="active")
+    def create(self, request, *args, **kwargs):
+        return Response(
+            {"detail": "Boost auto-renewal is not yet enabled.", "status": "not_shipped"},
+            status=status.HTTP_501_NOT_IMPLEMENTED,
+        )
 
 
 @extend_schema_view(
@@ -130,9 +133,11 @@ class ProSalesCampaignListCreateAPIView(ListAPIView, CreateAPIView):
     def get_queryset(self):
         return ProSalesCampaign.objects.filter(user=self.request.user).order_by("-created_at")
 
-    def perform_create(self, serializer):
-        from django.utils import timezone
-        serializer.save(user=self.request.user, status="active", started_at=timezone.now())
+    def create(self, request, *args, **kwargs):
+        return Response(
+            {"detail": "Pro Sales campaigns are not yet enabled.", "status": "not_shipped"},
+            status=status.HTTP_501_NOT_IMPLEMENTED,
+        )
 
 
 @extend_schema_view(

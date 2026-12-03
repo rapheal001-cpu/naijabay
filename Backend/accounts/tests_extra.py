@@ -113,7 +113,8 @@ class JijiFeaturesTest(TestCase):
             },
             format="json",
         )
-        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(r.status_code, 501, r.data)
+        self.assertEqual(r.data["status"], "not_shipped")
 
     def test_safe_deal_lifecycle(self):
         order = Order.objects.create(
@@ -157,9 +158,8 @@ class JijiFeaturesTest(TestCase):
 
         self.client.force_authenticate(user=self.buyer)
         r = self.client.post(base + "confirm/", {}, format="json")
-        self.assertEqual(r.status_code, 200, r.data)
-        self.assertEqual(r.data["escrow_status"], "confirmed")
-        self.assertIsNotNone(r.data["seller_payout_at"])
+        self.assertEqual(r.status_code, 501, r.data)
+        self.assertEqual(r.data["status"], "not_shipped")
 
         r = self.client.get("/api/v1/orders/safe-deal/")
         self.assertEqual(r.status_code, 200, r.data)
