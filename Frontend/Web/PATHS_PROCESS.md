@@ -58,6 +58,27 @@ session check, data fetched, and rendered outcome.
 | Render | Gallery, price/discount, specs, description, seller card, feedback, safety tips |
 | Actions | Message seller (modal), call/WhatsApp, make offer, request callback, favourite, rate, report, video upload (owner) |
 
+### `/verify-email?key=<key>` — Email confirmation landing
+
+| Step | Detail |
+|---|---|
+| Input | `key` from the verification link in the email |
+| Data | `POST /api/v1/accounts/auth/registration/verify-email/ {key}` (runs once on mount) |
+| Render | Loading spinner, success message, or a clear invalid/expired message |
+| Actions | Links to `/sign-in` and `/resend-email-verification` |
+
+The backend builds this link from `FRONTEND_URL` + `/verify-email`, so it works
+against whichever web host is configured for the environment.
+
+### `/payment/callback?reference=<ref>` — Paystack redirect
+
+| Step | Detail |
+|---|---|
+| Input | `reference` (or `trxref`) added by Paystack to the callback URL |
+| Data | `GET /api/v1/payments/verify/<reference>/`; status comes from our database only |
+| Render | Confirming spinner, then success / pending / failed state with the reference |
+| Actions | Success leads to `/my-ads` (boost) or `/profile` (order); failure offers a retry |
+
 ### `/about`, `/safety`, `/contact`
 
 Static content pages. `/safety` links to the profile's Safe Deal panel.

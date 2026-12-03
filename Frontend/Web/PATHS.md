@@ -23,6 +23,8 @@ visitors to `/sign-in`). The backend remains the final authority for 401/403.
 | `/sign-in` | `SignIn` | Login |
 | `/register` | `Register` | Registration |
 | `/email-verification-sent` | `EmailVerificationSent` | Post-signup landing |
+| `/verify-email?key=<key>` | `VerifyEmail` | Reads the emailed key and POSTs it to the verify-email API |
+| `/payment/callback?reference=<ref>` | `PaymentCallback` | Paystack redirect; calls the server verify endpoint and shows the recorded result |
 | `/resend-email-verification` | `ResendEmailVerification` | Resend verification email |
 | `/forgot-password` | `ForgotPassword` | Request reset |
 | `/network-error` | `NetworkError` | Offline/network failure screen |

@@ -18,6 +18,8 @@ import SignIn from "@/pages/SignIn.jsx";
 import Register from "@/pages/Register.jsx";
 import EmailVerificationSent from "@/pages/EmailVerificationSent.jsx";
 import ResendEmailVerification from '@/pages/ResendEmailVerification.jsx';
+import VerifyEmail from '@/pages/VerifyEmail.jsx';
+import PaymentCallback from '@/pages/PaymentCallback.jsx';
 import About from '@/pages/About.jsx';
 import Contact from '@/pages/Contact.jsx';
 import Settings from '@/pages/Settings.jsx';
@@ -102,6 +104,14 @@ const router = createBrowserRouter([
     {
         path: '/resend-email-verification',
         element: <ResendEmailVerification />
+    },
+    {
+        path: '/verify-email',
+        element: <VerifyEmail />
+    },
+    {
+        path: '/payment/callback',
+        element: <PaymentCallback />
     },
     {
         path: '/about',
