@@ -32,18 +32,18 @@ from .serializers import (
 )
 from .models import Product, ProductImage, ProductReport, ProductRating
 from core.models import AttributeDefinition, Category
-from NaijaBay.cache import CATEGORY_LIST_CACHE, cached_read_list
-from NaijaBay.queryset_helper import (
+from naijabay.cache import CATEGORY_LIST_CACHE, cached_read_list
+from naijabay.queryset_helper import (
     publicly_visible_products,
     visible_products_for,
     with_category_context,
     with_listing_context,
     with_rating_aggregates,
 )
-from NaijaBay.pagination import StandardPagination
-from NaijaBay.permissions import IsOwnerOrReadOnly, IsOwnerOnly
+from naijabay.pagination import StandardPagination
+from naijabay.permissions import IsOwnerOrReadOnly, IsOwnerOnly
 from payments.services import expire_boosts_if_due
-from NaijaBay.throttling import (
+from naijabay.throttling import (
     ProductThrottling,
     CreateProductThrottling,
     ReportThrottling,
@@ -595,7 +595,7 @@ class ProductImageCreateAPIView(CreateAPIView):
                 )
             created.append(serializer.data)
 
-            from NaijaBay.media import queue_pending_media
+            from naijabay.media import queue_pending_media
 
             queue_pending_media(
                 {

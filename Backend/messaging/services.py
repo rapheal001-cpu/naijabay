@@ -7,7 +7,7 @@ block/clear/participant checks.
 from django.db.models import Q
 from django.utils import timezone
 
-from NaijaBay.realtime import safe_group_send
+from naijabay.realtime import safe_group_send
 
 from .models import Conversation, ConversationUserState, UserBlock
 from .serializers import ConversationSerializer

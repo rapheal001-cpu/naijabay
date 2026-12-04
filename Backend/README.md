@@ -1,6 +1,6 @@
-# NaijaBay Backend API
+# naijabay Backend API
 
-NaijaBay is a Django REST Framework marketplace backend for Nigerian classifieds and local buying/selling flows, modeled after Jiji.ng (classifieds) and Temu (flash deals, discounts, ratings). The backend powers authentication, profile/stores, product discovery with filters, discounts and flash deals, product ratings, favorites, reports, notifications, and buyer–seller messaging over REST **and WebSockets** (Channels/Daphne).
+naijabay is a Django REST Framework marketplace backend for Nigerian classifieds and local buying/selling flows, modeled after Jiji.ng (classifieds) and Temu (flash deals, discounts, ratings). The backend powers authentication, profile/stores, product discovery with filters, discounts and flash deals, product ratings, favorites, reports, notifications, and buyer–seller messaging over REST **and WebSockets** (Channels/Daphne).
 
 ## What the backend does
 
@@ -35,7 +35,7 @@ The current API supports:
 
 ```text
 Backend/
-├── NaijaBay/
+├── naijabay/
 │   ├── settings.py
 │   ├── urls.py
 │   ├── throttling.py
@@ -143,13 +143,13 @@ throttling) so anyone can discover the API without an account.
 
 ## Media security and background work
 
-- `NaijaBay/upload_security.py` validates real file content (magic bytes),
+- `naijabay/upload_security.py` validates real file content (magic bytes),
   scans for embedded scripts/executables and re-encodes images from pixels.
 - All server-received media fields use UUID `upload_to()` names.
 - Direct S3/Cloudinary uploads are verified after upload by
-  `NaijaBay.tasks.verify_media_upload`, which deletes objects whose bytes do
+  `naijabay.tasks.verify_media_upload`, which deletes objects whose bytes do
   not match the declared purpose. Start a Celery worker
-  (`celery -A NaijaBay worker -l info`) — see
+  (`celery -A naijabay worker -l info`) — see
   [DEVELOPMENT.md](DEVELOPMENT.md#uploads-and-background-work).
 
 ## Security and rate limiting
@@ -236,7 +236,7 @@ placeholder photos.
 
 ## Seeding demo data
 
-All seed commands live in `NaijaBay/management/commands/` (boost plans in `payments/management/commands/`), with shared helpers in private modules `_catalog.py` and `_images.py`. They are idempotent — re-running them will not create duplicates. `python run_seed.py` runs them in dependency order.
+All seed commands live in `naijabay/management/commands/` (boost plans in `payments/management/commands/`), with shared helpers in private modules `_catalog.py` and `_images.py`. They are idempotent — re-running them will not create duplicates. `python run_seed.py` runs them in dependency order.
 
 ```bash
 # One command seeds everything: states/cities, categories/sub-categories,
@@ -273,4 +273,4 @@ Every seeded account gets a verified primary email (so `login/` works immediatel
 
 ## Project status
 
-The backend is the API runtime for the NaijaBay marketplace and is currently aligned with the frontend’s auth, profile, notification, product, and discovery flows.
+The backend is the API runtime for the naijabay marketplace and is currently aligned with the frontend’s auth, profile, notification, product, and discovery flows.

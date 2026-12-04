@@ -1,7 +1,7 @@
-# Understanding Naija-Bay
+# Understanding NaijaBay
 
 > **A professional Nigerian classifieds marketplace in the style of Jiji.ng.**
-> Naija-Bay gives buyers a place to browse, search, and compare listings from
+> NaijaBay gives buyers a place to browse, search, and compare listings from
 > sellers across Nigeria, gives sellers a place to post free ads, chat with
 > buyers, and promote listings with paid boosts, and gives the platform owner
 > one Paystack-powered way to monetize ad boosts and orders.
@@ -22,7 +22,7 @@ not presented as if they exist.
 ## Table of contents
 
 1. [The one-paragraph pitch](#1-the-one-paragraph-pitch)
-2. [The problem Naija-Bay solves](#2-the-problem-naija-bay-solves)
+2. [The problem NaijaBay solves](#2-the-problem-naijabay-solves)
 3. [Who it is for](#3-who-it-is-for)
 4. [What the product does](#4-what-the-product-does)
 5. [System architecture](#5-system-architecture)
@@ -41,7 +41,7 @@ not presented as if they exist.
 
 ## 1. The one-paragraph pitch
 
-Naija-Bay is a Nigerian classifieds marketplace: anyone can browse thousands
+NaijaBay is a Nigerian classifieds marketplace: anyone can browse thousands
 of ads — phones, cars, fashion, electronics, real estate, jobs, and services —
 filtered by category, state, city, and structured attributes. Registered
 sellers post free ads, chat directly with interested buyers, and optionally
@@ -50,12 +50,12 @@ favourite listings, rate products, report abuse, save items to a cart, and
 check out through Paystack. Everything runs on a Django REST backend with
 real-time WebSocket chat and a React web app.
 
-## 2. The problem Naija-Bay solves
+## 2. The problem NaijaBay solves
 
 Nigeria's informal trade happens in WhatsApp broadcasts, Instagram DMs, and
 anonymous Facebook groups — places where buyers cannot compare prices,
 filters, or seller reputation, and where scams are hard to report. Jiji.ng
-proved the model but charges for visibility. Naija-Bay keeps posting free,
+proved the model but charges for visibility. NaijaBay keeps posting free,
 adds structured attribute filters (so "2-bedroom flats in Lekki" actually
 narrows results), seller ratings, abuse reporting, and a chat layer that stays
 on-platform — so if something goes wrong, the platform can see the thread.
@@ -128,7 +128,7 @@ see [SCALLING.md](SCALLING.md).
 | `messaging` | Conversations, messages, WebSocket consumer, attachment support |
 | `orders` | Cart, cart items, orders, order items, checkout |
 | `payments` | Paystack initialize/verify/webhook, boost plans, listing boosts |
-| `NaijaBay` | Settings, root URLs, ASGI, storage/cache/middleware, seed commands |
+| `naijabay` | Settings, root URLs, ASGI, storage/cache/middleware, seed commands |
 
 Per-app documentation lives in each app's folder; the API surface is catalogued
 in [Backend/ENDPOINTS.md](Backend/ENDPOINTS.md).
@@ -165,7 +165,7 @@ in [Backend/ENDPOINTS.md](Backend/ENDPOINTS.md).
 
 ## 9. Payments: Paystack boosts
 
-Naija-Bay uses **Paystack** (not Stripe — SkillStream's provider does not
+NaijaBay uses **Paystack** (not Stripe — SkillStream's provider does not
 apply here). Two purchase kinds exist:
 
 1. **Ad boosts** — a seller picks a `BoostPlan`, the backend creates a
@@ -219,7 +219,7 @@ registered in the Paystack dashboard — see [Backend/PRODUCTION.md](Backend/PRO
   image uploads never block on the app server. Progress is streamed back to
   the Sell form and the chat composer, with a server-upload fallback when
   the direct path is unreachable.
-- **Content checks**: `NaijaBay/upload_security.py` inspects magic bytes
+- **Content checks**: `naijabay/upload_security.py` inspects magic bytes
   (JPEG/PNG, MP4/MOV/WebM/MKV, MP3/M4A), scans head/tail for script or
   executable markers, and re-encodes images from pixels to strip metadata and
   appended payloads. Extension and Content-Type are never trusted alone.
@@ -227,22 +227,22 @@ registered in the Paystack dashboard — see [Backend/PRODUCTION.md](Backend/PRO
   `upload_to()`; direct-upload keys are already UUID-based and namespaced per
   user and purpose.
 - **Verification**: direct uploads never reach Django, so
-  `NaijaBay.tasks.verify_media_upload` checks the stored bytes on commit after
+  `naijabay.tasks.verify_media_upload` checks the stored bytes on commit after
   a model save and deletes mismatches. It needs a running Celery worker.
 
 ## 12. Caching and the N+1 rule
 
-- Every hot queryset is built with `NaijaBay/queryset_helper.py` —
+- Every hot queryset is built with `naijabay/queryset_helper.py` —
   `select_related`/`prefetch_related` are baked in, never bolted on after
   the fact. Query-count regression tests lock the budget in.
-- Read-through caching uses `NaijaBay/cache.py` with generation-based
+- Read-through caching uses `naijabay/cache.py` with generation-based
   invalidation (Redis in production, in-memory in dev).
 - Facet counts are computed per request from the filtered queryset; they
   stay correct because the N+1 budget keeps the underlying query flat.
 
 ## 13. Seeding
 
-All seed commands live under **`Backend/NaijaBay/management/commands/`**
+All seed commands live under **`Backend/naijabay/management/commands/`**
 (the project package — same pattern as SkillStream's `skillstream/`
 package). One command rebuilds the whole marketplace:
 

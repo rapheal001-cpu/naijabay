@@ -1,10 +1,10 @@
 """
-ASGI config for NaijaBay project.
+ASGI config for naijabay project.
 
 HTTP requests go to Django views; WebSockets (messaging) go through
 Channels with cookie-JWT authentication.
 
-Run with:  daphne -p 8000 NaijaBay.asgi:application   (or uvicorn)
+Run with:  daphne -p 8000 naijabay.asgi:application   (or uvicorn)
 """
 
 import os
@@ -14,7 +14,7 @@ from channels.routing import ProtocolTypeRouter, URLRouter
 from channels.security.websocket import AllowedHostsOriginValidator
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'NaijaBay.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'naijabay.settings')
 
 import django  # noqa: E402
 

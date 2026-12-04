@@ -1,6 +1,6 @@
 from django.db.models.signals import post_save, m2m_changed
 from django.dispatch import receiver
-from NaijaBay.utils import NOTIFICATION_TEMPLATES
+from naijabay.utils import NOTIFICATION_TEMPLATES
 from .models import User, Notifications
 
 

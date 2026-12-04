@@ -112,7 +112,7 @@ const StartChatModal = ({ open, onClose, product }) => {
                             {product.product_user?.full_name || product.product_user?.username}
                         </p>
                         <p className="text-xs text-gray-400">
-                            Keep the conversation on Naija-Bay so we can help if something goes wrong.
+                            Keep the conversation on NaijaBay so we can help if something goes wrong.
                         </p>
                     </div>
 

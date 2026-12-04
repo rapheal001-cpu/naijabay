@@ -1,4 +1,4 @@
-"""Direct-to-storage media uploads (SkillStream pattern, Naija-Bay scoped).
+"""Direct-to-storage media uploads (SkillStream pattern, NaijaBay scoped).
 
 Flow:
 1. ``POST /api/v1/storage/media/uploads/initiate/`` with

@@ -9,8 +9,8 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from NaijaBay.pagination import StandardPagination
-from NaijaBay.queryset_helper import publicly_visible_products
+from naijabay.pagination import StandardPagination
+from naijabay.queryset_helper import publicly_visible_products
 from .models import Product, Offer, CallbackRequest, ProductVideo
 
 
@@ -109,7 +109,7 @@ class ProductVideoSerializer(serializers.ModelSerializer):
         if value is None or isinstance(value, str):
             return value
         from django.core.exceptions import ValidationError as DjangoValidationError
-        from NaijaBay.upload_security import validate_upload_content
+        from naijabay.upload_security import validate_upload_content
 
         try:
             return validate_upload_content(value, kind="video", label="Video")
@@ -118,7 +118,7 @@ class ProductVideoSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         from django.core.files.storage import default_storage
-        from NaijaBay.direct_uploads import is_own_direct_upload_key
+        from naijabay.direct_uploads import is_own_direct_upload_key
 
         key = attrs.get("video_key")
         if not attrs.get("video") and not key:
@@ -169,7 +169,7 @@ class ProductVideoUploadAPIView(CreateAPIView):
         key = serializer.validated_data.pop("video_key", None)
         instance = serializer.save(product=product, **({"video": key} if key else {}))
 
-        from NaijaBay.media import queue_pending_media
+        from naijabay.media import queue_pending_media
 
         queue_pending_media(serializer.context, instance)
 
@@ -186,7 +186,7 @@ class ModerationQueueListAPIView(ListAPIView):
     pagination_class = StandardPagination
 
     def get_queryset(self):
-        from NaijaBay.queryset_helper import with_listing_context
+        from naijabay.queryset_helper import with_listing_context
 
         qs = with_listing_context(Product.objects.all()).order_by("-created_at")
         status_filter = (self.request.query_params.get("status") or "pending").lower()

@@ -6,8 +6,8 @@ from django.utils.translation import gettext_lazy as _
 from phonenumber_field.modelfields import PhoneNumberField
 from accounts.models import User
 from core.models import AttributeDefinition, Category, City, State, SubCategory
-from NaijaBay.upload_security import upload_to as secure_upload_to
-from NaijaBay.utils import (
+from naijabay.upload_security import upload_to as secure_upload_to
+from naijabay.utils import (
     CONDITION_CHOICES,
     CATEGORY_CHOICES,
     SUBCATEGORY_CHOICES,

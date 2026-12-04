@@ -10,15 +10,15 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from NaijaBay.queryset_helper import with_conversation_context
+from naijabay.queryset_helper import with_conversation_context
 
 from accounts.models import Notifications
 from products.models import Product
-from NaijaBay.pagination import StandardPagination
+from naijabay.pagination import StandardPagination
 
 from .models import Conversation, ConversationUserState, Message, UserBlock
 from .services import clear_conversation_for_user, user_inbox_group_name
-from NaijaBay.realtime import safe_group_send
+from naijabay.realtime import safe_group_send
 from .serializers import (
     ConversationCreateSerializer,
     ConversationSerializer,
@@ -159,7 +159,7 @@ class MessageListCreateAPIView(ListCreateAPIView):
 
         attachment = str(message.attachment_url or "").strip()
         if attachment and not attachment.startswith(("http://", "https://")):
-            from NaijaBay.media import queue_pending_media
+            from naijabay.media import queue_pending_media
 
             purpose = "chat-image" if message.attachment_type == "image" else "chat-audio"
             queue_pending_media(

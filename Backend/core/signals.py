@@ -1,8 +1,8 @@
-﻿"""Cache invalidation signals for Naija-Bay core models."""
+﻿"""Cache invalidation signals for NaijaBay core models."""
 
 from django.db.models.signals import post_delete, post_save
 
-from NaijaBay.cache import (
+from naijabay.cache import (
     ATTRIBUTE_DEFINITIONS_CACHE,
     CATEGORY_LIST_CACHE,
     schedule_read_cache_invalidation,

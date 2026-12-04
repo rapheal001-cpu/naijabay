@@ -1,4 +1,4 @@
-# Naija-Bay API Endpoint Reference
+# NaijaBay API Endpoint Reference
 
 Base: `/api/v1/`. Trailing slash enforced. Auth uses JWT cookies (`access`, `refresh`) via auth_kit. Unless marked public, endpoints require authentication.
 
@@ -10,7 +10,7 @@ For request/response payload details, see [ENDPOINTS_PROCESS.md](./ENDPOINTS_PRO
 
 ## Accounts / Auth (`/api/v1/accounts/auth/`)
 
-Auth routes are provided by `auth_kit.urls` (login, logout, registration, verify-email, resend-email, password reset/change, user, token refresh/verify), plus NaijaBay routes:
+Auth routes are provided by `auth_kit.urls` (login, logout, registration, verify-email, resend-email, password reset/change, user, token refresh/verify), plus naijabay routes:
 
 | Method | Path | Auth | Purpose |
 |---|---|---:|---|
@@ -114,4 +114,4 @@ Auth routes are provided by `auth_kit.urls` (login, logout, registration, verify
 
 ## Storage (`/api/v1/storage/media/uploads/`)
 
-Direct-upload endpoints for initiating, signing parts, listing parts, completing, and aborting multipart/media uploads. See `NaijaBay/media_uploads.py` and `ENDPOINTS_PROCESS.md`.
+Direct-upload endpoints for initiating, signing parts, listing parts, completing, and aborting multipart/media uploads. See `naijabay/media_uploads.py` and `ENDPOINTS_PROCESS.md`.

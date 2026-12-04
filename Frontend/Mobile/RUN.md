@@ -1,4 +1,4 @@
-# NaijaBay Mobile Run Guide
+# naijabay Mobile Run Guide
 
 ## Prerequisites
 

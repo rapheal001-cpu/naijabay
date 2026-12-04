@@ -722,7 +722,7 @@ const Messages = () => {
                                             </button>
                                         </div>
                                         <p className="text-[11px] text-gray-400 mt-2">
-                                            Keep the conversation on Naija-Bay so we can help if something goes wrong.
+                                            Keep the conversation on NaijaBay so we can help if something goes wrong.
                                         </p>
                                     </form>
                                 </>

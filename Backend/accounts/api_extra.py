@@ -9,7 +9,7 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from NaijaBay.pagination import StandardPagination
+from naijabay.pagination import StandardPagination
 from .models import SellerFeedback, SavedSearch, VerificationRequest
 
 
@@ -148,7 +148,7 @@ class VerificationRequestSerializer(serializers.ModelSerializer):
         ]
 
     def validate(self, attrs):
-        from NaijaBay.direct_uploads import is_own_direct_upload_key
+        from naijabay.direct_uploads import is_own_direct_upload_key
 
         user_id = getattr(getattr(self.context.get("request"), "user", None), "pk", None)
         for field, purpose in (("selfie_key", "verification-selfie"), ("document_key", "verification-document")):
@@ -176,7 +176,7 @@ class VerificationRequestCreateAPIView(CreateAPIView):
             data["document"] = document_key
         instance = serializer.save(user=self.request.user, status="pending", **data)
 
-        from NaijaBay.media import queue_pending_media
+        from naijabay.media import queue_pending_media
 
         queue_pending_media(serializer.context, instance)
 

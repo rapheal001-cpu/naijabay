@@ -1,6 +1,6 @@
 """Async JWT cookie authentication for WebSocket scopes (SkillStream pattern).
 
-Naija-Bay tokens live in httpOnly cookies set by auth_kit; the access cookie
+NaijaBay tokens live in httpOnly cookies set by auth_kit; the access cookie
 name comes from ``AUTH_KIT['AUTH_JWT_COOKIE_NAME']`` (default ``access``).
 """
 

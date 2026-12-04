@@ -1,4 +1,4 @@
-"""NaijaBay Django settings.
+"""naijabay Django settings.
 
 Organised in small sections with helpers so environment handling is consistent.
 Behaviour matches the previous version: development defaults to SQLite, in-memory
@@ -130,7 +130,7 @@ INSTALLED_APPS = [
     "messaging.apps.MessagingConfig",
     "orders.apps.OrdersConfig",
     "payments.apps.PaymentsConfig",
-    "NaijaBay",
+    "naijabay",
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
@@ -155,17 +155,17 @@ AUTHENTICATION_BACKENDS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
-    "NaijaBay.middleware.SecurityHeadersMiddleware",
+    "naijabay.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    "NaijaBay.middleware.OwnerOnlyDjangoAdminMiddleware",
+    "naijabay.middleware.OwnerOnlyDjangoAdminMiddleware",
     "allauth.account.middleware.AccountMiddleware",
-    "NaijaBay.middleware.TrustedOriginMiddleware",
-    "NaijaBay.middleware.CsrfGuardMiddleware",
+    "naijabay.middleware.TrustedOriginMiddleware",
+    "naijabay.middleware.CsrfGuardMiddleware",
     "axes.middleware.AxesMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -190,9 +190,9 @@ CORS_ALLOW_HEADERS = [
 
 
 
-ROOT_URLCONF = "NaijaBay.urls"
-ASGI_APPLICATION = "NaijaBay.asgi.application"
-WSGI_APPLICATION = "NaijaBay.wsgi.application"
+ROOT_URLCONF = "naijabay.urls"
+ASGI_APPLICATION = "naijabay.asgi.application"
+WSGI_APPLICATION = "naijabay.wsgi.application"
 
 TEMPLATES = [
     {
@@ -298,9 +298,9 @@ if MEDIA_STORAGE_BACKEND == "local":
 elif MEDIA_STORAGE_BACKEND == "s3":
     if not AWS_STORAGE_BUCKET_NAME:
         raise ImproperlyConfigured("AWS_STORAGE_BUCKET_NAME is required for S3 storage.")
-    MEDIA_BACKEND = "NaijaBay.storage.S3MediaStorage"
+    MEDIA_BACKEND = "naijabay.storage.S3MediaStorage"
 else:  # cloudinary
-    MEDIA_BACKEND = "NaijaBay.storage.AutoResourceCloudinaryStorage"
+    MEDIA_BACKEND = "naijabay.storage.AutoResourceCloudinaryStorage"
     CLOUDINARY_STORAGE = {
         "CLOUD_NAME": config("CLOUD_NAME", default=""),
         "API_KEY": config("CLOUD_API_KEY", default=""),
@@ -356,7 +356,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "NaijaBay API",
-    "DESCRIPTION": "NaijaBay Marketplace API — accounts, products, orders and payments.",
+    "DESCRIPTION": "naijabay Marketplace API — accounts, products, orders and payments.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": True,
     "SCHEMA_PATH_PREFIX": "/api/v1",

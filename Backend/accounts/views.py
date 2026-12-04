@@ -31,7 +31,7 @@ from .serializers import (
     CustomUserSerializer,
     NotificationSerializer,
 )
-from NaijaBay.throttling import (
+from naijabay.throttling import (
     LogoutThrottling,
     PasswordChangeThrottling,
     PasswordResetConfirmThrottling,
@@ -44,9 +44,9 @@ from NaijaBay.throttling import (
     UserThrottling,
     VerifyEmailThrottling,
 )
-from NaijaBay.queryset_helper import with_seller_context
-from NaijaBay.pagination import StandardPagination
-from NaijaBay.permissions import IsOwnerOnly
+from naijabay.queryset_helper import with_seller_context
+from naijabay.pagination import StandardPagination
+from naijabay.permissions import IsOwnerOnly
 
 
 
@@ -101,7 +101,7 @@ class CustomLoginView(LoginView):
 
             from django.utils import timezone
 
-            from NaijaBay.settings import AXES_COOLOFF_TIME, AXES_FAILURE_LIMIT
+            from naijabay.settings import AXES_COOLOFF_TIME, AXES_FAILURE_LIMIT
             cutoff = timezone.now() - AXES_COOLOFF_TIME
             failures = (
                 AccessAttempt.objects.filter(username=email, attempt_time__gte=cutoff)
@@ -233,7 +233,7 @@ class StoreCreateAPIView(CreateAPIView):
         )
         store = serializer.save(user=request.user)
 
-        from NaijaBay.media import queue_pending_media
+        from naijabay.media import queue_pending_media
 
         queue_pending_media(serializer.context, store)
 
@@ -287,7 +287,7 @@ class StoreDetailAPIView(RetrieveUpdateDestroyAPIView):
         name_changed = "name" in serializer.validated_data
         store = serializer.save()
 
-        from NaijaBay.media import queue_pending_media
+        from naijabay.media import queue_pending_media
 
         queue_pending_media(serializer.context, store)
 

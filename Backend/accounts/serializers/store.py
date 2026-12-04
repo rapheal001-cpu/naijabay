@@ -4,8 +4,8 @@ from drf_spectacular.utils import extend_schema_field
 
 from accounts.models import Store, User
 from products.models import Product
-from NaijaBay.upload_security import validate_upload_content
-from NaijaBay.utils import FILE_UPLOAD_ALLOWED_EXTENSIONS, STATE_CHOICES
+from naijabay.upload_security import validate_upload_content
+from naijabay.utils import FILE_UPLOAD_ALLOWED_EXTENSIONS, STATE_CHOICES
 
 
 

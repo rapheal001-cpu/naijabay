@@ -11,7 +11,7 @@ reuse it and both commands always produce identical rows.
 from django.core.management import BaseCommand
 
 from core.models import Category, SubCategory
-from NaijaBay.utils import SUBCATEGORY_MAP
+from naijabay.utils import SUBCATEGORY_MAP
 
 
 def display_name(raw):

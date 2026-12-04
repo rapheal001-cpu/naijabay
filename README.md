@@ -1,4 +1,4 @@
-# Naija-Bay
+# NaijaBay
 
 A Nigerian online marketplace in the style of Jiji.ng (classifieds) and Temu (deals, discounts, ratings). Sellers list products, buyers browse, favorite, rate and chat with sellers.
 
@@ -9,11 +9,11 @@ A Nigerian online marketplace in the style of Jiji.ng (classifieds) and Temu (de
 | Mobile app | `Frontend/Mobile/` | Expo / React Native scaffold (core flows) |
 
 ```text
-Naija-Bay/
+NaijaBay/
 ├── UNDERSTAND.md           product, architecture, and handover explainer
 ├── SCALLING.md             production runbook
 ├── Backend/
-│   ├── NaijaBay/         # settings, urls, ASGI, shared helpers, management/commands (seed commands)
+│   ├── naijabay/         # settings, urls, ASGI, shared helpers, management/commands (seed commands)
 │   ├── accounts/         # users, stores, follows, notifications
 │   ├── products/         # products, images, ratings, reports, attribute filters
 │   ├── messaging/        # buyer/seller conversations, messages, WebSocket chat
@@ -84,7 +84,7 @@ values only**; never put secrets there. A `.env.local` file is not used.
 
 ### Variable inventory
 
-Backend (all read by `NaijaBay/settings.py` via python-decouple):
+Backend (all read by `naijabay/settings.py` via python-decouple):
 
 | Variable | Purpose |
 | --- | --- |
@@ -125,11 +125,11 @@ uploads with signed params; the backend stores only the key. Never enable AWS
 backends in development. S3 uploads set an explicit `Content-Type`, and all
 server-received media is stored under a UUID name.
 
-Uploads are checked by **content** (`NaijaBay/upload_security.py`), not just by
+Uploads are checked by **content** (`naijabay/upload_security.py`), not just by
 extension: magic bytes identify images/video/audio, images are re-encoded to
 drop metadata and appended payloads, and embedded script/executable markers are
 rejected. Direct-to-storage uploads are verified after upload by the Celery task
-`NaijaBay.tasks.verify_media_upload` — run a worker wherever the API runs.
+`naijabay.tasks.verify_media_upload` — run a worker wherever the API runs.
 
 ### Database setup
 `python manage.py migrate` — fresh DBs use the single `0001_cutover_baseline`
@@ -137,7 +137,7 @@ per app. Seed with `python manage.py seed_all` and
 `python manage.py attribute_definitions`.
 
 ### Starting servers
-Backend: `.\venv\Scripts\python.exe -m daphne -p 8000 NaijaBay.asgi:application`
+Backend: `.\venv\Scripts\python.exe -m daphne -p 8000 naijabay.asgi:application`
 (HTTP + WebSockets on one server). Frontend: `npm run dev` at
 `http://localhost:5173`. Use the **same** hostname (`localhost`) for both —
 cookies are scope-bound (see present-day notes on local auth).
@@ -192,7 +192,7 @@ the two dedicated scripts above. To start a clean database, back up/remove
 `Backend/db.sqlite3` yourself, then run the two scripts again.
 
 `run_seed.py` runs the approved seed commands in dependency order (all under
-`NaijaBay/management/commands/`):
+`naijabay/management/commands/`):
 
 1. `nigeria_states` — 36 states + FCT and their cities
 2. `categories` — categories and sub-categories
@@ -263,7 +263,7 @@ SQLite DB/backups, `logs/`, `staticfiles/`, `mediafiles/` and `Frontend/Web/dist
 
 ## Seed commands
 
-All live in `Backend/NaijaBay/management/commands/` (boost plans in `Backend/payments/management/commands/`) and can also be run alone with `python manage.py <name>`.
+All live in `Backend/naijabay/management/commands/` (boost plans in `Backend/payments/management/commands/`) and can also be run alone with `python manage.py <name>`.
 
 | Command | Seeds |
 |---|---|

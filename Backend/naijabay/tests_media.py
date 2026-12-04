@@ -5,7 +5,7 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from NaijaBay.direct_uploads import is_own_direct_upload_key
+from naijabay.direct_uploads import is_own_direct_upload_key
 
 
 class MediaUploadsTest(TestCase):

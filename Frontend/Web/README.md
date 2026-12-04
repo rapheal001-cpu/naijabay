@@ -1,13 +1,13 @@
-﻿# NaijaBay Frontend
+﻿# naijabay Frontend
 
-The frontend is the marketplace experience for the NaijaBay project, styled after Jiji.ng (classifieds) and Temu (flash deals, discounts, ratings). It is built with React, Vite, Tailwind CSS, Redux Toolkit, Redux Persist, and TanStack Query. The app connects to the Django REST API in the backend and presents the marketplace pages in a clean, responsive way.
+The frontend is the marketplace experience for the naijabay project, styled after Jiji.ng (classifieds) and Temu (flash deals, discounts, ratings). It is built with React, Vite, Tailwind CSS, Redux Toolkit, Redux Persist, and TanStack Query. The app connects to the Django REST API in the backend and presents the marketplace pages in a clean, responsive way.
 
 ## What the frontend does
 
 The frontend currently supports:
 
 - home feed and featured product browsing
-- rotating promo bar, flash deals section with midnight countdown, and a "Why Naija-Bay" trust strip
+- rotating promo bar, flash deals section with midnight countdown, and a "Why NaijaBay" trust strip
 - Temu-style product cards: discount % badges, strikethrough original pricing, star ratings, and "N+ sold" counters
 - Jiji-style classifieds: category grid, seller verification badges, sub-category browsing
 - product detail views with seller card, star rating widget (rate 1–5 when signed in), safety notice, and multi-method contact (call / WhatsApp / in-app chat)

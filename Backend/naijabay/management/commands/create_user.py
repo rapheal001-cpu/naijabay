@@ -9,7 +9,7 @@ from django.db import transaction
 from PIL import Image, ImageDraw, ImageFont
 
 from accounts.models import User
-from NaijaBay.utils import STATE_CITY_MAP
+from naijabay.utils import STATE_CITY_MAP
 
 
 AVATAR_BG_COLORS = [

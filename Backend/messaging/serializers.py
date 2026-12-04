@@ -84,7 +84,7 @@ class MessageSerializer(serializers.ModelSerializer):
         if attachment_type and not attachment_url:
             raise serializers.ValidationError({"attachment_url": "Attachment URL is required."})
         if attachment_type and attachment_url:
-            from NaijaBay.direct_uploads import _prefixes, is_own_direct_upload_key
+            from naijabay.direct_uploads import _prefixes, is_own_direct_upload_key
 
             purpose = "chat-image" if attachment_type == "image" else "chat-audio"
             value = str(attachment_url).strip()

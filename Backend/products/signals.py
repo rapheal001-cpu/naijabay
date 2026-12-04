@@ -3,7 +3,7 @@ from django.db.models.signals import post_save, pre_save, m2m_changed
 from django.dispatch import receiver
 from accounts.models import Notifications
 from .models import Product
-from NaijaBay.utils import NOTIFICATION_TEMPLATES
+from naijabay.utils import NOTIFICATION_TEMPLATES
 
 logger = logging.getLogger(__name__)
 

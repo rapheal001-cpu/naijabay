@@ -11,7 +11,7 @@ it and both commands always produce identical rows (no duplicate states/cities).
 from django.core.management import BaseCommand
 
 from core.models import City, State
-from NaijaBay.utils import STATE_CITY_MAP
+from naijabay.utils import STATE_CITY_MAP
 
 STATE_NAME_OVERRIDES = {
     "fct": "FCT",

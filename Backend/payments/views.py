@@ -10,8 +10,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from NaijaBay.pagination import StandardPagination
-from NaijaBay.throttling import BoostThrottling, CheckoutThrottling, PaymentVerifyThrottling
+from naijabay.pagination import StandardPagination
+from naijabay.throttling import BoostThrottling, CheckoutThrottling, PaymentVerifyThrottling
 from . import paystack, services
 from .models import BoostPlan, ListingBoost
 from .serializers import (

@@ -1,4 +1,4 @@
-"""Reusable queryset composers for Naija-Bay (SkillStream pattern).
+"""Reusable queryset composers for NaijaBay (SkillStream pattern).
 
 Every list/detail queryset in the codebase goes through one of these helpers
 so per-row data (sellers, ratings, favorites, attributes, messages, payments)

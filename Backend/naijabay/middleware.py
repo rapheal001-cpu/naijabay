@@ -1,4 +1,4 @@
-"""Custom security middleware (SkillStream pattern, adapted to Naija-Bay)."""
+"""Custom security middleware (SkillStream pattern, adapted to NaijaBay)."""
 
 import logging
 

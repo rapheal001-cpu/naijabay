@@ -5,9 +5,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from NaijaBay.pagination import StandardPagination
-from NaijaBay.queryset_helper import with_order_context
-from NaijaBay.throttling import CartThrottling, CheckoutThrottling, OrderThrottling
+from naijabay.pagination import StandardPagination
+from naijabay.queryset_helper import with_order_context
+from naijabay.throttling import CartThrottling, CheckoutThrottling, OrderThrottling
 from . import services
 from .models import Order, OrderItem
 from .serializers import (

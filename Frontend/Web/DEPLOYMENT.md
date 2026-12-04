@@ -1,4 +1,4 @@
-# NaijaBay Web — Deployment Guide
+# naijabay Web — Deployment Guide
 
 ## Build
 

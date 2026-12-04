@@ -5,9 +5,9 @@ from django.urls import (
 )
 from django.conf import settings
 from django.conf.urls.static import static
-from NaijaBay.views import PublicRedocView, PublicSchemaView, PublicSwaggerView
-from NaijaBay.utils import API_VERSION
-from NaijaBay.media_uploads import (
+from naijabay.views import PublicRedocView, PublicSchemaView, PublicSwaggerView
+from naijabay.utils import API_VERSION
+from naijabay.media_uploads import (
     upload_initiate_view,
     upload_part_url_view,
     upload_parts_list_view,

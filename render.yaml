@@ -1,9 +1,9 @@
-# Render Blueprint for the NaijaBay web client (static site).
+# Render Blueprint for the naijabay web client (static site).
 # The Django backend must be deployed separately as an ASGI service (Daphne)
 # so the chat WebSockets work, and its host must be set in VITE_BASE_URL.
 # Deploy a separate worker alongside that backend:
-#   celery -A NaijaBay worker -l info
-# It runs NaijaBay.tasks.verify_media_upload for direct storage uploads.
+#   celery -A naijabay worker -l info
+# It runs naijabay.tasks.verify_media_upload for direct storage uploads.
 
 services:
   - type: web

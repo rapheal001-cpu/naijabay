@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""Clean disposable build/cache/runtime artifacts for NaijaBay.
+"""Clean disposable build/cache/runtime artifacts for naijabay.
 
 Dry-run by default. Re-run with --delete to actually remove targets.
 
-Targets (same idea as SkillStream's clean_project.py, adapted to NaijaBay):
+Targets (same idea as SkillStream's clean_project.py, adapted to naijabay):
   Backend:  __pycache__, generated migration .py/.pyc files (except __init__.py),
             db.sqlite3 + sidecars/backups, logs/, staticfiles/, mediafiles/,
             .pytest_cache, .coverage, htmlcov
@@ -112,7 +112,7 @@ def remove(path: Path):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Clean NaijaBay build/cache artifacts")
+    parser = argparse.ArgumentParser(description="Clean naijabay build/cache artifacts")
     parser.add_argument("--delete", action="store_true", help="Actually delete (default: dry-run)")
     args = parser.parse_args()
 

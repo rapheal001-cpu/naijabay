@@ -1,4 +1,4 @@
-# NaijaBay — Endpoints Process Reference
+# naijabay — Endpoints Process Reference
 
 Per-endpoint reference: what goes in and what comes out. Companion to
 [ENDPOINTS.md](ENDPOINTS.md), which lists every route.
@@ -164,5 +164,5 @@ Full details: [ENDPOINTS.md](ENDPOINTS.md#media-uploads-skillstream-pattern).
 
 Content is validated by magic bytes and embedded-payload scanning; images are
 re-encoded from pixels. Files that pass through Django are saved under UUID
-names. Because direct uploads skip Django, `NaijaBay.tasks.verify_media_upload`
+names. Because direct uploads skip Django, `naijabay.tasks.verify_media_upload`
 verifies stored bytes on commit and deletes mismatches (needs a Celery worker).

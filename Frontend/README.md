@@ -1,6 +1,6 @@
-# NaijaBay Frontend
+# naijabay Frontend
 
-The frontend is the web marketplace experience for NaijaBay — a Nigerian
+The frontend is the web marketplace experience for naijabay — a Nigerian
 classifieds marketplace styled after Jiji.ng (free ads, categories, seller
 trust) with Temu-like deals and discounts. Buyers browse, search, favourite,
 rate and chat with sellers; sellers post free ads, promote them with Paystack

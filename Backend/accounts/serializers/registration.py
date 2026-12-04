@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from accounts.models import User
-from NaijaBay.utils import NOT_ALLOWED_EMAIL_DOMAINS, NOT_ALLOWED_USERNAMES
+from naijabay.utils import NOT_ALLOWED_EMAIL_DOMAINS, NOT_ALLOWED_USERNAMES
 from allauth.account.utils import setup_user_email
 
 

@@ -1,4 +1,4 @@
-"""Launch NaijaBay local development services.
+"""Launch naijabay local development services.
 
 This script is a launcher/supervisor only. It starts and monitors:
   1. React web development server (Vite, from Frontend/Web)
@@ -30,8 +30,8 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 FRONTEND_DIR = PROJECT_ROOT / "Frontend" / "Web"
-DJANGO_SETTINGS_MODULE = "NaijaBay.settings"
-DJANGO_ASGI_APPLICATION = "NaijaBay.asgi:application"
+DJANGO_SETTINGS_MODULE = "naijabay.settings"
+DJANGO_ASGI_APPLICATION = "naijabay.asgi:application"
 
 
 @dataclass
@@ -137,7 +137,7 @@ def stop_all(processes: list[ManagedProcess]) -> None:
 
 def print_service_summary(started, blocked, host: str, port: str) -> None:
     print("\n" + "=" * 72)
-    print("NaijaBay service status")
+    print("naijabay service status")
     print("=" * 72)
     for managed in started:
         print(f"STARTED  {managed.name} (pid {managed.process.pid})")
@@ -154,7 +154,7 @@ def print_service_summary(started, blocked, host: str, port: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Launch Vite and Daphne for local NaijaBay development."
+        description="Launch Vite and Daphne for local naijabay development."
     )
     parser.add_argument(
         "--host", default=os.environ.get("DJANGO_HOST", "127.0.0.1"),
@@ -173,7 +173,7 @@ def main() -> int:
 
     os.chdir(SCRIPT_DIR)
     print("=" * 72)
-    print("NaijaBay development launcher")
+    print("naijabay development launcher")
     print("Launcher only: no checks, no migrations, no seeding, no tests, no cleanup.")
     print("=" * 72)
     print(f"Python: {sys.executable} ({sys.version.split()[0]})")
@@ -223,7 +223,7 @@ def main() -> int:
 
         if args.preflight_only:
             print("\n" + "=" * 72)
-            print("NaijaBay preflight plan")
+            print("naijabay preflight plan")
             print("=" * 72)
             for name, cmd, cwd in planned:
                 print(f"WOULD START  {name}: {format_command(cmd)} (cwd {cwd})")

@@ -1,4 +1,4 @@
-"""Run approved database seed operations for NaijaBay development.
+"""Run approved database seed operations for naijabay development.
 
 Idempotent: running it twice does not create duplicate records. Development and
 local databases only. Paths are resolved relative to this file.
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parent
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "NaijaBay.settings")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "naijabay.settings")
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
@@ -66,12 +66,12 @@ def run_operation(name, **options):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Seed NaijaBay development data")
+    parser = argparse.ArgumentParser(description="Seed naijabay development data")
     parser.add_argument("--images", action="store_true", help="Generate placeholder product photos")
     parser.add_argument("--clear", action="store_true", help="Clear seeded data before seeding")
     args = parser.parse_args()
 
-    print("== NaijaBay Database Seed Script ==\n")
+    print("== naijabay Database Seed Script ==\n")
     check_environment()
     check_database()
 

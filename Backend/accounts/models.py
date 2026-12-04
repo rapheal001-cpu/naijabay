@@ -5,8 +5,8 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.text import slugify
 from phonenumber_field.modelfields import PhoneNumberField
 from django.core.validators import validate_email, MinValueValidator, MaxValueValidator
-from NaijaBay.upload_security import upload_to as secure_upload_to
-from NaijaBay.utils import (
+from naijabay.upload_security import upload_to as secure_upload_to
+from naijabay.utils import (
     NOTIFICATION_TYPES,
     STATE_CHOICES,
     user_avatar_upload_path,

@@ -1,10 +1,10 @@
-# NaijaBay Web — Development Guide
+# naijabay Web — Development Guide
 
 ## Requirements
 
 - Node.js 20+ and npm (Vite 8).
-- The NaijaBay Django API. Start it with Daphne/ASGI so WebSockets work:
-  `python -m daphne -p 8000 NaijaBay.asgi:application`, or use
+- The naijabay Django API. Start it with Daphne/ASGI so WebSockets work:
+  `python -m daphne -p 8000 naijabay.asgi:application`, or use
   `python run_server.py` from `Backend/`.
 
 ## Install and run
@@ -88,7 +88,7 @@ The backend answers with a mode:
 | `s3` + `post` | POST directly with a presigned form; return the key |
 | `s3` + `multipart` | Upload 10 MB parts via `part-url`, reconcile with `parts`, then `complete`; sessions are stored in IndexedDB (`resumableUploads.js`) |
 
-Purposes must match `NaijaBay.media.UPLOAD_PURPOSES`. Uploaded object keys are
+Purposes must match `naijabay.media.UPLOAD_PURPOSES`. Uploaded object keys are
 attached to domain endpoints (`image_key`, `video_key`, `selfie_key`,
 `document_key`, `attachment_url`) and validated for ownership server-side.
 

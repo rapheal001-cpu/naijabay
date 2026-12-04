@@ -13,8 +13,8 @@ from django.db.models import Q
 from core.models import AttributeDefinition, Category, City, State, SubCategory
 from .models import Product, ProductAttribute, ProductImage, ProductReport, ProductRating
 from phonenumber_field.serializerfields import PhoneNumberField
-from NaijaBay.upload_security import validate_upload_content
-from NaijaBay.utils import (
+from naijabay.upload_security import validate_upload_content
+from naijabay.utils import (
     CONTACT_METHOD_CHOICES,
     FILE_UPLOAD_ALLOWED_EXTENSIONS,
     STATE_CHOICES,
@@ -683,7 +683,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
         }
 
     def validate(self, attrs):
-        from NaijaBay.direct_uploads import is_own_direct_upload_key
+        from naijabay.direct_uploads import is_own_direct_upload_key
 
         image = attrs.get("image")
         image_key = attrs.get("image_key")

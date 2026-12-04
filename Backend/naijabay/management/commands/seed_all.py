@@ -1,4 +1,4 @@
-﻿"""One-command seeding for every Naija-Bay model.
+﻿"""One-command seeding for every NaijaBay model.
 
 Usage::
 
@@ -18,18 +18,18 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import Follow, Notifications, Store, User
-from NaijaBay.management.commands.categories import seed_categories
-from NaijaBay.management.commands.nigeria_states import seed_locations
-from NaijaBay.management.commands._catalog import (
+from naijabay.management.commands.categories import seed_categories
+from naijabay.management.commands.nigeria_states import seed_locations
+from naijabay.management.commands._catalog import (
     COLORS,
     PRODUCT_CATALOG,
     generate_description,
     get_price,
 )
-from NaijaBay.management.commands._images import attach_images_to_product
+from naijabay.management.commands._images import attach_images_to_product
 from core.models import Category, City, State, SubCategory
 from messaging.models import Conversation, Message
-from NaijaBay.utils import (
+from naijabay.utils import (
     CONDITION_CHOICES,
     CONTACT_METHOD_CHOICES,
     STATE_CITY_MAP,
@@ -79,7 +79,7 @@ MESSAGE_TEMPLATES = [
 
 
 class Command(BaseCommand):
-    help = "Seed every Naija-Bay model with realistic, idempotent sample data."
+    help = "Seed every NaijaBay model with realistic, idempotent sample data."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -256,7 +256,7 @@ class Command(BaseCommand):
                 defaults={
                     "name": store_name,
                     "description": (
-                        f"{first} {last} is a trusted Naija-Bay seller offering "
+                        f"{first} {last} is a trusted NaijaBay seller offering "
                         "quality products with fast replies and safe delivery."
                     ),
                     "verified": seller.verified,
@@ -558,7 +558,7 @@ class Command(BaseCommand):
                 user=user,
                 notification_type="system_notification",
                 message=(
-                    "Welcome to Naija-Bay! Complete your profile to build trust "
+                    "Welcome to NaijaBay! Complete your profile to build trust "
                     "with buyers and sellers."
                 ),
             )

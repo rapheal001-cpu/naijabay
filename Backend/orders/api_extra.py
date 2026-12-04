@@ -11,7 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from NaijaBay.pagination import StandardPagination
+from naijabay.pagination import StandardPagination
 from .models import Order
 
 

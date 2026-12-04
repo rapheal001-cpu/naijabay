@@ -1,10 +1,10 @@
-# Scaling Naija-Bay to Millions of Users
+# Scaling NaijaBay to Millions of Users
 
 > The complete production guide: Cloudflare, the app host, PostgreSQL,
 > Redis, media storage, real-time chat, monitoring, and step-by-step
 > configuration for every process.
 >
-> Companion to `UNDERSTAND.md` (what Naija-Bay is) — this file is *how to
+> Companion to `UNDERSTAND.md` (what NaijaBay is) — this file is *how to
 > run it in production*.
 >
 > *"SCALLING" matches the exact file name used by the SkillStream project
@@ -12,7 +12,7 @@
 
 ---
 
-## 1. Where Naija-Bay runs today
+## 1. Where NaijaBay runs today
 
 ```
 Users
@@ -64,7 +64,7 @@ group-based, so sticky sessions are not required, but Redis bound to the
 channel layer must be shared by all workers.
 
 ```
-daphne -p 8000 NaijaBay.asgi:application
+daphne -p 8000 naijabay.asgi:application
 ```
 
 Whitelisted hosts (`ALLOWED_HOSTS`) must include the public API domain;
@@ -96,7 +96,7 @@ One Redis instance serves both:
 - **Channels layer** (`channels-redis`) — required for WebSocket fan-out
   across processes. In-memory layer is dev-only and single-process.
 - **Django cache** (`django-redis`) — generation-based read cache from
-  `NaijaBay/cache.py`. Generation bumps, not key deletion, invalidate.
+  `naijabay/cache.py`. Generation bumps, not key deletion, invalidate.
 
 Set both from the same `REDIS_URL`:
 
@@ -122,7 +122,7 @@ MEDIA_STORAGE_BACKEND=cloudinary   # or: s3
 - **S3/R2**: needs bucket credentials and `AWS_*` settings; grant the
   bucket a CORS rule for direct browser uploads and presigned URLs.
 - Never set an AWS backend in development. The allowlist in
-  `NaijaBay/storage.py` rejects unknown values at startup.
+  `naijabay/storage.py` rejects unknown values at startup.
 
 ---
 
@@ -145,7 +145,7 @@ MEDIA_STORAGE_BACKEND=cloudinary   # or: s3
 | Layer | What it caches | Invalidation |
 | --- | --- | --- |
 | Edge (Cloudflare) | Public product GETs, 30–60s | TTL |
-| Django read cache | Querysets via `NaijaBay/cache.py` | Generation bump on write |
+| Django read cache | Querysets via `naijabay/cache.py` | Generation bump on write |
 | Client (TanStack Query) | List pages, 5-min stale time | Query invalidation on mutation |
 
 Never cache mutation responses. Facet counts are computed per request —
@@ -159,9 +159,9 @@ Boost expiry is checked on read (`expire_boosts_if_due`) with a 60-second
 cache guard, so it needs no worker.
 
 A Celery worker **is required** for media verification: direct S3/Cloudinary
-uploads never pass through Django, so `NaijaBay.tasks.verify_media_upload`
+uploads never pass through Django, so `naijabay.tasks.verify_media_upload`
 checks the stored bytes against the declared purpose and deletes mismatches.
-Run `celery -A NaijaBay worker -l info` (with `CELERY_BROKER_URL` pointing at
+Run `celery -A naijabay worker -l info` (with `CELERY_BROKER_URL` pointing at
 Redis) wherever the API runs. Without a worker, verification tasks queue but
 never execute.
 

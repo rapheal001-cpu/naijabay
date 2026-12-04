@@ -1,8 +1,8 @@
 # Social Login (Google / Facebook / Apple / Truecaller) — Status & Setup
 
-## Current status in Naija-Bay
+## Current status in NaijaBay
 
-**Not implemented.** Naija-Bay uses email + password registration with
+**Not implemented.** NaijaBay uses email + password registration with
 mandatory email verification, and cookie-JWT sessions via `auth_kit` (`access`
 and `refresh` HttpOnly cookies). `django-allauth` is installed, but only
 `allauth` and `allauth.account` are in `INSTALLED_APPS` — there is no
@@ -18,7 +18,7 @@ document records exactly what is needed so it can be enabled without guesswork.
 ### 1. Backend dependencies and settings
 
 Allauth social support is already in `requirements.txt` (`django-allauth`).
-Add to `INSTALLED_APPS` in `NaijaBay/settings.py`:
+Add to `INSTALLED_APPS` in `naijabay/settings.py`:
 
 ```python
 "allauth.socialaccount",

@@ -1,4 +1,4 @@
-# NaijaBay Web — Route Paths Reference
+# naijabay Web — Route Paths Reference
 
 Base: `/` (Vite + React Router 7). Routes are declared in `src/main.jsx` with
 `createBrowserRouter`. The API base is `/api/v1/` (see `src/service/Endpoints.js`

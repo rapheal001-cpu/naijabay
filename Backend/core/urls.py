@@ -8,7 +8,7 @@ from .views import (
     toggle_follow_user_view,
     attribute_definitions_view,
 )
-from NaijaBay.media_uploads import upload_initiate_view
+from naijabay.media_uploads import upload_initiate_view
 
 urlpatterns = [
     path(

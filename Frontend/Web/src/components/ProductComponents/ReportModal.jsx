@@ -102,7 +102,7 @@ const ReportModal = ({ open, onClose, productSlug, productName = 'this listing' 
                     <div className="px-5 py-8 text-center">
                         <p className="text-sm font-bold text-gray-900">Report received</p>
                         <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
-                            Thanks for helping keep Naija-Bay safe. Our moderation team will review
+                            Thanks for helping keep NaijaBay safe. Our moderation team will review
                             this listing shortly.
                         </p>
                         <button

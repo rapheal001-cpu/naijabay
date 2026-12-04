@@ -1,4 +1,4 @@
-"""Read-through caching for Naija-Bay (SkillStream pattern).
+"""Read-through caching for NaijaBay (SkillStream pattern).
 
 Generation-based invalidation: every namespace has a generation UUID; bumping
 it (``invalidate_read_cache``) orphans all keys derived from the old

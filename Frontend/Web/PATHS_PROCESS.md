@@ -1,4 +1,4 @@
-# NaijaBay Web — Route Process Reference
+# naijabay Web — Route Process Reference
 
 Companion to [PATHS.md](./PATHS.md). Describes what happens for each route:
 session check, data fetched, and rendered outcome.

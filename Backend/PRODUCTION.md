@@ -1,6 +1,6 @@
-# Naija-Bay Backend — Production
+# NaijaBay Backend — Production
 
-> Paystack-backed, not Stripe. Everything here is specific to Naija-Bay's
+> Paystack-backed, not Stripe. Everything here is specific to NaijaBay's
 > stack (Django + DRF + Daphne + Paystack). For the scaling runbook see
 > [../SCALLING.md](../SCALLING.md); for the endpoint catalogue see
 > [ENDPOINTS.md](ENDPOINTS.md).
@@ -28,7 +28,7 @@
 Invalid storage backends fail at startup — they never silently fall back.
 
 **Run a Celery worker** alongside the API:
-`celery -A NaijaBay worker -l info`. Post-upload media verification is queued on
+`celery -A naijabay worker -l info`. Post-upload media verification is queued on
 commit; without a worker the tasks accumulate and malicious direct uploads are
 never removed. The schema and docs endpoints are public by design.
 
@@ -57,7 +57,7 @@ never removed. The schema and docs endpoints are public by design.
 1. `migrate` on the fresh database.
 2. `python manage.py seed_all` then `python manage.py attribute_definitions`
    (taxonomy + listings + 40 definitions / 133 options).
-3. Serve with `daphne -p 8000 NaijaBay.asgi:application` (HTTP + WebSockets
+3. Serve with `daphne -p 8000 naijabay.asgi:application` (HTTP + WebSockets
    in one process).
 4. Put Cloudflare in front (Full strict TLS, origin firewalled) — see
    [../SCALLING.md](../SCALLING.md).

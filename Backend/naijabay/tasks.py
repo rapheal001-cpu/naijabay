@@ -1,4 +1,4 @@
-"""Background tasks for NaijaBay media verification."""
+"""Background tasks for naijabay media verification."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def _reencode_image_bytes(data: bytes, detected: str):
 
 
 @shared_task(
-    name="NaijaBay.tasks.verify_media_upload",
+    name="naijabay.tasks.verify_media_upload",
     autoretry_for=(OSError,),
     retry_backoff=True,
     max_retries=3,

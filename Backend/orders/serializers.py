@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from NaijaBay.utils import STATE_CHOICES
+from naijabay.utils import STATE_CHOICES
 from .models import Order, OrderItem
 from .services import cart_items, cart_totals, item_issue
 

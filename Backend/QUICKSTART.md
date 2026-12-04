@@ -1,11 +1,11 @@
-# NaijaBay Backend Quickstart
+# naijabay Backend Quickstart
 
-This guide is the fastest way to run the NaijaBay Django API locally or through a public tunnel.
+This guide is the fastest way to run the naijabay Django API locally or through a public tunnel.
 
 ## 1. Open the backend folder
 
 ```bash
-cd C:\Users\HP\OneDrive\Desktop\Projects\NaijaBay\Backend
+cd C:\Users\HP\OneDrive\Desktop\Projects\naijabay\Backend
 ```
 
 ## 2. Create and activate a virtual environment

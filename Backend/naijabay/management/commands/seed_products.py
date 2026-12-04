@@ -11,7 +11,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from accounts.models import Store, User
 from core.models import Category, City, State, SubCategory
-from NaijaBay.utils import (
+from naijabay.utils import (
     CATEGORY_CHOICES,
     SUBCATEGORY_MAP,
     CONDITION_CHOICES,
@@ -125,7 +125,7 @@ class Command(BaseCommand):
             user=user,
             name=name,
             description=(
-                f"{display} is a trusted Naija-Bay seller offering quality "
+                f"{display} is a trusted NaijaBay seller offering quality "
                 "products with fast replies and safe delivery."
             ),
             verified=bool(getattr(user, "verified", False)),
