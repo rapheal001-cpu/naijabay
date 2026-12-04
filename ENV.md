@@ -1,0 +1,160 @@
+# NaijaBay Environment Variables Guide
+
+This file explains where to get every environment variable used by NaijaBay and how to configure them for local development and production.
+
+> Keep real secrets out of Git. Use `Backend/.env` for local development, `Backend/.env.production` for production, and `Frontend/Web/.env*` for public frontend values only.
+
+## Files
+
+- `Backend/.env.example` - safe template (no real secrets)
+- `Backend/.env` - local development values (not committed)
+- `Backend/.env.production` - production values (not committed)
+- `Frontend/Web/.env.example` - safe frontend template
+- `Frontend/Web/.env` - local frontend values
+- `Frontend/Web/.env.production` - production frontend values
+
+---
+
+## Backend (`Backend/.env*`)
+
+### Runtime / Core
+- `ENVIRONMENT`
+  - `development` loads `.env`; `production` loads `.env.production` (when process env sets `ENVIRONMENT=production`).
+- `DEBUG`
+  - `True` locally, `False` in production.
+- `SECRET_KEY`
+  - Generate a strong random secret before production.
+  - Python: `python -c "import secrets; print(secrets.token_urlsafe(50))"`
+  - Or Django: `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`
+
+### Hosts / Origins
+- `ALLOWED_HOSTS`
+  - Comma-separated hostnames/domains (no scheme).
+- `CSRF_TRUSTED_ORIGINS`
+  - Full frontend origins with scheme (e.g. `https://naijabay.com`).
+- `CORS_ALLOWED_ORIGINS`
+  - Full frontend origins allowed to call the API.
+- `SITE_ID`
+  - Usually `1`.
+- `TIME_ZONE`
+  - Default `Africa/Lagos`.
+- `LANGUAGE_CODE`
+  - Default `en-us`.
+
+### Database
+- `DATABASE_URL`
+  - Empty in local dev = SQLite (`Backend/db.sqlite3`).
+  - Production should use PostgreSQL.
+  - Get from your DB provider (Render Postgres, Railway, Neon, Supabase, AWS RDS, etc.).
+  - Format: `postgresql://USER:PASSWORD@HOST:PORT/DBNAME`
+
+### Auth / JWT
+- `JWT_ACCESS_TOKEN_LIFETIME` - minutes.
+- `JWT_REFRESH_TOKEN_LIFETIME` - days.
+
+### Email
+- `DEFAULT_FROM_EMAIL`
+- `EMAIL_HOST`
+- `EMAIL_PORT`
+- `EMAIL_USE_TLS`
+- `EMAIL_HOST_USER`
+- `EMAIL_HOST_PASSWORD`
+
+**Gmail SMTP (if used):**
+1. Enable 2-Step Verification on the Gmail account.
+2. Create an App Password: https://myaccount.google.com/apppasswords
+3. Use:
+   - `EMAIL_HOST=smtp.gmail.com`
+   - `EMAIL_PORT=587`
+   - `EMAIL_USE_TLS=True`
+   - `EMAIL_HOST_USER=your@gmail.com`
+   - `EMAIL_HOST_PASSWORD=16-char-app-password`
+
+For production, consider a transactional email provider (Resend, SendGrid, Postmark, SES, Mailgun).
+
+### Media storage
+- `MEDIA_STORAGE_BACKEND`
+  - Development: `local` or `cloudinary`
+  - Production/staging: `s3` or `cloudinary`
+
+#### Cloudinary (direct uploads)
+- `CLOUD_NAME`
+- `CLOUD_API_KEY`
+- `CLOUD_API_SECRET`
+- `CLOUDINARY_UPLOAD_PRESET` (optional but recommended)
+
+**Where to get Cloudinary credentials:**
+1. Cloudinary Console/Dashboard: https://cloudinary.com/console
+2. Copy:
+   - Cloud name -> `CLOUD_NAME`
+   - API Key -> `CLOUD_API_KEY`
+   - API Secret -> `CLOUD_API_SECRET`
+
+**How to create `CLOUDINARY_UPLOAD_PRESET`:**
+1. In Cloudinary, go to **Settings** (gear icon) > **Upload**.
+2. Under **Upload presets**, click **Add upload preset**.
+3. Set:
+   - **Upload preset name:** choose a clear name (e.g. `naijabay_signed_preset`) and put the exact same name in `CLOUDINARY_UPLOAD_PRESET`.
+   - **Signing mode:** **Signed** (NaijaBay signs direct upload params server-side).
+   - **Allowed formats / max file size:** set limits that match your policy (recommended so Cloudinary enforces real size limits on direct uploads).
+4. Save the preset.
+5. Set in env:
+   - `CLOUDINARY_UPLOAD_PRESET=naijabay_signed_preset`
+
+#### S3 / R2 (production)
+- `AWS_ACCESS_KEY_ID`
+- `AWS_SECRET_ACCESS_KEY`
+- `AWS_STORAGE_BUCKET_NAME`
+- `AWS_S3_REGION_NAME`
+- `AWS_S3_ENDPOINT_URL` (for S3-compatible providers like R2; empty for AWS S3)
+- `AWS_S3_CUSTOM_DOMAIN` (optional CDN/custom domain)
+
+**Where to get them:**
+1. AWS S3: https://console.aws.amazon.com/s3 (create bucket, set CORS/policy).
+2. AWS IAM: https://console.aws.amazon.com/iam/ (create least-privilege access key).
+3. For Cloudflare R2: create R2 bucket/token in Cloudflare dashboard and use R2 endpoint/credentials.
+
+### Payments (Paystack)
+- `PAYSTACK_SECRET_KEY`
+  - Test: `sk_test_...`
+  - Live: `sk_live_...`
+- `FRONTEND_URL`
+  - Public frontend URL used for payment redirects/callbacks.
+- `DELIVERY_FEE`
+  - Flat delivery fee in naira (`0` for free delivery).
+
+**Where to get Paystack keys:**
+1. Paystack Dashboard: https://dashboard.paystack.com/
+2. Go to **Settings > API Keys & Webhooks**.
+3. Copy the appropriate key:
+   - Test Secret Key for development/testing
+   - Live Secret Key for production
+4. Set `PAYSTACK_SECRET_KEY` in backend env.
+5. Configure webhook URL in Paystack dashboard to your backend webhook endpoint for production.
+6. Use real live keys only in production, and test keys only in test/dev.
+
+### Cache / WebSockets
+- `REDIS_URL`
+  - Empty in local dev can use in-memory fallbacks (depending on settings).
+  - Production should use a real Redis instance.
+  - Get from Redis provider (Upstash, Redis Cloud, Render, Railway, AWS ElastiCache, etc.).
+
+---
+
+## Frontend Web (`Frontend/Web/.env*`)
+
+Frontend `VITE_*` values are **public** (bundled into browser JS). Never put secrets here.
+
+- `VITE_BASE_URL`
+  - Local dev: `http://localhost:8000`
+  - Production: your API URL, e.g. `https://api.naijabay.com`
+
+## Production checklist
+- Use real production domains in `ALLOWED_HOSTS`, CORS/CSRF, and `FRONTEND_URL`.
+- Use strong random `SECRET_KEY`.
+- Set `DEBUG=False`.
+- Use PostgreSQL (`DATABASE_URL`) and Redis (`REDIS_URL`).
+- Use real Paystack **live** secret key in production.
+- Use real Cloudinary/S3 credentials and (recommended) a signed Cloudinary upload preset.
+- Configure SMTP credentials.
+- Rotate any secrets exposed in chats/screenshots/logs.
