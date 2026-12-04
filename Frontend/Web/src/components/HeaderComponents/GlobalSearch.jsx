@@ -3,22 +3,50 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { HiOutlineSearch, HiOutlineLocationMarker } from 'react-icons/hi';
 import { STATE_CHOICES } from '../../dummyData.js';
 
+const NON_BROWSE_ROOTS = new Set([
+    'sell', 'messages', 'my-ads', 'profile', 'sign-in', 'register',
+    'email-verification-sent', 'resend-email-verification', 'verify-email',
+    'payment', 'cart', 'checkout', 'orders', 'about', 'contact', 'safety',
+    'settings', 'update-profile', 'forgot-password', 'change-password',
+    'notifications', 'product',
+]);
+
+const isBrowsePath = (pathname) => {
+    if (pathname === '/products') return true;
+    const parts = pathname.split('/').filter(Boolean);
+    if (parts.length === 0) return false; // home
+    if (NON_BROWSE_ROOTS.has(parts[0])) return false;
+    // /:category or /:category/:subCategory render Products
+    return parts.length <= 2;
+};
+
 const GlobalSearch = ({ compact = false }) => {
     const navigate = useNavigate();
     const location = useLocation();
-    const [keyword, setKeyword] = useState('');
-    const [state, setState] = useState('');
+    const urlSearch = new URLSearchParams(location.search).get('search') || '';
+    const urlState = new URLSearchParams(location.search).get('state') || '';
+    const [keyword, setKeyword] = useState(urlSearch);
+    const [state, setState] = useState(urlState);
+    const [syncedUrl, setSyncedUrl] = useState({ search: urlSearch, state: urlState });
+
+    if (syncedUrl.search !== urlSearch || syncedUrl.state !== urlState) {
+        setSyncedUrl({ search: urlSearch, state: urlState });
+        setKeyword(urlSearch);
+        setState(urlState);
+    }
 
     const handleSubmit = (event) => {
         event.preventDefault();
-        const params = new URLSearchParams(location.search);
+        const onBrowse = isBrowsePath(location.pathname);
+        const params = onBrowse ? new URLSearchParams(location.search) : new URLSearchParams();
         params.delete('page');
         if (keyword.trim()) params.set('search', keyword.trim());
         else params.delete('search');
         if (state) params.set('state', state);
         else params.delete('state');
         const qs = params.toString();
-        navigate(qs ? `/products?${qs}` : '/products');
+        const target = onBrowse ? location.pathname : '/products';
+        navigate(qs ? `${target}?${qs}` : target);
     };
 
     return (

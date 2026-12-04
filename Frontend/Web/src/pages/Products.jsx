@@ -141,7 +141,6 @@ const Products = () => {
     const [syncedKey, setSyncedKey] = useState(null);
     if (syncedKey !== syncKey) {
         setSyncedKey(syncKey);
-        setSearchInput(searchQuery);
         setDraft({
             condition: filters.condition || '',
             state: filters.state || '',
@@ -154,6 +153,12 @@ const Products = () => {
             discounted: Boolean(filters.discounted),
             attr: attrFilterValues,
         });
+    }
+
+    const [syncedSearch, setSyncedSearch] = useState(searchQuery);
+    if (syncedSearch !== searchQuery) {
+        setSyncedSearch(searchQuery);
+        setSearchInput(searchQuery);
     }
 
     const infiniteResults = useMemo(
