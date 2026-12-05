@@ -12,6 +12,7 @@ import {
     registerUserFn,
     requestPasswordResetFn,
     signInUserFn,
+    googleLoginFn,
     toggleProductFavoriteFn,
     updateUserProfileFn,
     toggleFollowUserFn,
@@ -74,6 +75,23 @@ export const useSignInMutation = (setError, setServerError) => {
     return useMutation({
         mutationKey: ['sign-in'],
         mutationFn: (payload) => signInUserFn(payload),
+        onSuccess: () => {
+            dispatch(setIsAuthenticated());
+            navigate('/');
+        },
+        onError: (error) => {
+            handleFieldErrors(error, setError, setServerError);
+        },
+    });
+};
+
+export const useGoogleLoginMutation = (setError, setServerError) => {
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
+
+    return useMutation({
+        mutationKey: ['google-login'],
+        mutationFn: (payload) => googleLoginFn(payload),
         onSuccess: () => {
             dispatch(setIsAuthenticated());
             navigate('/');

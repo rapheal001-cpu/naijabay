@@ -7,6 +7,11 @@ export const signInUserFn = async (payload) => {
     return data;
 };
 
+export const googleLoginFn = async (payload) => {
+    const { data } = await axiosInstance.post('/api/v1/accounts/auth/social/google/', payload);
+    return data;
+};
+
 export const registerUserFn = async (payload) => {
     const { data } = await axiosInstance.post('/api/v1/accounts/auth/registration/', payload);
     return data;

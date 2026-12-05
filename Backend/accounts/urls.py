@@ -37,5 +37,6 @@ urlpatterns = [
     path("saved-searches/<int:pk>/", SavedSearchDetailAPIView.as_view(), name="saved-search-detail"),
     path("verification/submit/", VerificationRequestCreateAPIView.as_view(), name="verification-submit"),
     path("verification/me/", MyVerificationAPIView.as_view(), name="verification-me"),
+    path("social/", include("auth_kit.social.urls")),
     path("", include("auth_kit.urls")),
 ]

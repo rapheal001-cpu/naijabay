@@ -163,6 +163,32 @@ const router = createBrowserRouter([
     },
 ])
 
+// Sentry is inactive until VITE_SENTRY_DSN is set.
+if (import.meta.env.VITE_SENTRY_DSN) {
+  import("@sentry/react").then((Sentry) => {
+    Sentry.init({
+      dsn: import.meta.env.VITE_SENTRY_DSN,
+      environment: import.meta.env.MODE,
+      release: import.meta.env.VITE_SENTRY_RELEASE || undefined,
+      tracesSampleRate: 0.1,
+      sendDefaultPii: false,
+      beforeSend(event) {
+        // Defensive scrubbing: avoid leaking auth/session headers in error reports.
+        const headers = event.request?.headers;
+        if (headers && typeof headers === "object") {
+          delete headers.authorization;
+          delete headers.Authorization;
+          delete headers.cookie;
+          delete headers.Cookie;
+          delete headers["set-cookie"];
+          delete headers["Set-Cookie"];
+        }
+        return event;
+      },
+    });
+  });
+}
+
 const queryClient = new QueryClient();
 
 

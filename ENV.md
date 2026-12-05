@@ -146,6 +146,31 @@ For production, use real SMTP credentials. Consider a transactional email provid
 5. Configure webhook URL in Paystack dashboard to your backend webhook endpoint for production.
 6. Use real live keys only in production, and test keys only in test/dev.
 
+### Google Sign-In
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+
+**Where to get them:**
+1. Go to Google Cloud Console: https://console.cloud.google.com/apis/credentials
+2. Create/select a project.
+3. Configure OAuth consent screen.
+4. Create OAuth 2.0 Client ID (Web application).
+5. Add authorized JavaScript origins (frontend URLs) and redirect URIs as required by your auth flow.
+6. Copy the Client ID and Client Secret into backend env.
+7. Put the same Client ID in `Frontend/Web/.env*` as `VITE_GOOGLE_CLIENT_ID`.
+
+### Sentry (optional)
+- `SENTRY_DSN`
+- `SENTRY_RELEASE`
+- `SENTRY_TRACES_SAMPLE_RATE`
+
+**Where to get Sentry DSN:**
+1. Sentry: https://sentry.io/
+2. Create/select project (Django/Python backend).
+3. Copy DSN from Project Settings > Client Keys (DSN).
+4. Set `SENTRY_DSN` in backend and `VITE_SENTRY_DSN` in frontend (frontend DSN is public).
+5. Set release/environment values to match deployment.
+
 ### Cache / WebSockets
 - `REDIS_URL`
   - Empty in local dev can use in-memory fallbacks (depending on settings).
@@ -161,6 +186,12 @@ Frontend `VITE_*` values are **public** (bundled into browser JS). Never put sec
 - `VITE_BASE_URL`
   - Local dev: `http://localhost:8000`
   - Production: your API URL, e.g. `https://api.naijabay.com`
+- `VITE_GOOGLE_CLIENT_ID`
+  - Same Google OAuth Web client ID from Google Cloud Console.
+- `VITE_SENTRY_DSN`
+  - Public Sentry DSN for frontend project.
+- `VITE_SENTRY_RELEASE`
+  - Release label, e.g. `development` / `production`.
 
 **Media host note (Cloudinary/S3):**
 - NaijaBay currently does **not** use a `VITE_MEDIA_CDN_HOSTS` allowlist variable (unlike SkillStream). Media URLs come from backend/storage responses.
@@ -189,4 +220,6 @@ Frontend `VITE_*` values are **public** (bundled into browser JS). Never put sec
 - Use real Paystack **live** secret key in production.
 - Use real Cloudinary/S3 credentials and (recommended) a signed Cloudinary upload preset.
 - Configure SMTP credentials.
+- Configure Google OAuth credentials if using Google sign-in.
+- Configure Sentry DSN/release if using error monitoring.
 - Rotate any secrets exposed in chats/screenshots/logs.

@@ -4,7 +4,8 @@ import { RiLoader3Line } from "react-icons/ri";
 import { HiOutlineEye, HiOutlineEyeOff } from "react-icons/hi";
 import { HiOutlineUser, HiOutlineEnvelope, HiOutlineLockClosed, HiOutlineExclamationCircle } from "react-icons/hi2";
 import { useState } from 'react';
-import { useRegisterMutation } from '@/hooks/UseMutation.js';
+import { useGoogleLoginMutation, useRegisterMutation } from '@/hooks/UseMutation.js';
+import { requestGoogleAuthorizationCode } from '@/lib/googleAuth.js';
 import AuthSplit from './AuthSplit.jsx';
 
 const RegisterForm = () => {
@@ -17,10 +18,21 @@ const RegisterForm = () => {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const registerUser = useRegisterMutation(setError, setServerError);
+    const googleLogin = useGoogleLoginMutation(setError, setServerError);
 
     const onSubmit = (data) => {
         setServerError('');
         registerUser.mutate(data);
+    };
+
+    const handleGoogleSignIn = async () => {
+        setServerError('');
+        try {
+            const code = await requestGoogleAuthorizationCode();
+            googleLogin.mutate({ code });
+        } catch (error) {
+            if (!error?.silent) setServerError(error?.message || 'Google sign-in failed.');
+        }
     };
 
     const getPasswordStrength = (pwd) => {
@@ -205,7 +217,7 @@ const RegisterForm = () => {
 
                         <button
                             type="submit"
-                            disabled={registerUser.isPending}
+                            disabled={registerUser.isPending || googleLogin.isPending}
                             className="flex items-center justify-center gap-2 bg-brand text-white font-bold text-[15px] rounded-xl py-3.5 mt-2 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-brand/20"
                         >
                             {registerUser.isPending ? (
@@ -215,6 +227,36 @@ const RegisterForm = () => {
                                 </>
                             ) : (
                                 'Create account'
+                            )}
+                        </button>
+
+                        <div className="flex items-center gap-3 my-1">
+                            <div className="h-px flex-1 bg-gray-200" />
+                            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">or</span>
+                            <div className="h-px flex-1 bg-gray-200" />
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleGoogleSignIn}
+                            disabled={registerUser.isPending || googleLogin.isPending}
+                            className="flex items-center justify-center gap-2 border border-gray-200 bg-white text-gray-700 font-bold text-[15px] rounded-xl py-3.5 hover:bg-gray-50 active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            {googleLogin.isPending ? (
+                                <>
+                                    <RiLoader3Line size={20} className="animate-spin" />
+                                    Connecting...
+                                </>
+                            ) : (
+                                <>
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5">
+                                        <path fill="#4285F4" d="M21.805 10.023h-9.79v3.955h5.627c-.243 1.304-.975 2.41-2.075 3.152v2.62h3.357c1.965-1.809 3.099-4.476 3.099-7.64 0-.737-.066-1.445-.188-2.087Z"/>
+                                        <path fill="#34A853" d="M12.015 22c2.79 0 5.13-.925 6.84-2.25l-3.357-2.62c-.93.624-2.12.993-3.483.993-2.678 0-4.946-1.808-5.755-4.239H2.792v2.706A9.996 9.996 0 0 0 12.015 22Z"/>
+                                        <path fill="#FBBC05" d="M6.26 13.884A6.01 6.01 0 0 1 5.947 12c0-.654.112-1.287.313-1.884V7.41H2.792A9.996 9.996 0 0 0 1.72 12c0 1.614.386 3.141 1.072 4.59l3.468-2.706Z"/>
+                                        <path fill="#EA4335" d="M12.015 5.958c1.517 0 2.88.522 3.951 1.546l2.963-2.963C17.141 2.855 14.801 2 12.015 2A9.996 9.996 0 0 0 2.792 7.41l3.468 2.706c.809-2.431 3.077-4.158 5.755-4.158Z"/>
+                                    </svg>
+                                    Continue with Google
+                                </>
                             )}
                         </button>
 

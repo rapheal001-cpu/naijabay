@@ -138,6 +138,8 @@ INSTALLED_APPS = [
     "axes",
     "allauth",
     "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "auth_kit",
     "drf_spectacular",
     "phonenumber_field",
@@ -440,6 +442,23 @@ ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 ACCOUNT_SIGNUP_FIELDS = ["email*", "username*", "password1*", "password2*"]
 ACCOUNT_LOGIN_METHODS = {"email"}
 
+# Google social auth (AuthKit + Allauth). Credentials come from env only.
+GOOGLE_CLIENT_ID = config("GOOGLE_CLIENT_ID", cast=str, default="")
+GOOGLE_CLIENT_SECRET = config("GOOGLE_CLIENT_SECRET", cast=str, default="")
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APP": {
+            "client_id": GOOGLE_CLIENT_ID,
+            "secret": GOOGLE_CLIENT_SECRET,
+            "key": "",
+        },
+        "SCOPE": ["profile", "email"],
+        "AUTH_PARAMS": {"access_type": "online"},
+    }
+}
+ACCOUNT_ADAPTER = "accounts.google_adapter.NaijaBayAccountAdapter"
+SOCIALACCOUNT_ADAPTER = "accounts.google_adapter.NaijaBaySocialAccountAdapter"
+
 AUTH_KIT = {
     "AUTH_TYPE": "jwt",
     "USE_AUTH_COOKIE": True,
@@ -478,6 +497,13 @@ AUTH_KIT = {
     "PASSWORD_RESET_PREVENT_ENUMERATION": True,
     "JWT_TOKEN_CLAIMS_SERIALIZER": "rest_framework_simplejwt.serializers.TokenObtainPairSerializer",
     "JWT_REFRESH_VIEW": "auth_kit.views.jwt.RefreshViewWithCookieSupport",
+    "SOCIAL_LOGIN_AUTH_TYPE": "code",
+    "SOCIAL_LOGIN_VIEW": "accounts.social_views.NaijaBaySocialLoginView",
+    "SOCIAL_CONNECT_VIEW": "accounts.social_views.NaijaBaySocialConnectView",
+    "SOCIAL_LOGIN_CALLBACK_URL_GENERATOR": "accounts.social_views.google_login_callback_url",
+    "SOCIAL_LOGIN_SERIALIZER_FACTORY": "accounts.social_views.get_verified_social_login_serializer",
+    "SOCIAL_LOGIN_AUTO_CONNECT_BY_EMAIL": True,
+    "SOCIAL_HIDE_AUTH_ERROR_DETAILS": True,
 }
 
 AXES_FAILURE_LIMIT = 5
@@ -524,6 +550,25 @@ if IS_PRODUCTION and not PAYSTACK_SECRET_KEY:
     raise ImproperlyConfigured("PAYSTACK_SECRET_KEY must be set in production.")
 
 
+
+# Error tracking via Sentry; inactive until SENTRY_DSN is set.
+SENTRY_DSN = config("SENTRY_DSN", cast=str, default="")
+if SENTRY_DSN.startswith("http"):
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+    from sentry_sdk.integrations.logging import LoggingIntegration
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment=ENVIRONMENT,
+        release=config("SENTRY_RELEASE", cast=str, default=""),
+        integrations=[
+            DjangoIntegration(),
+            LoggingIntegration(level=None, event_level=None),
+        ],
+        traces_sample_rate=float(config("SENTRY_TRACES_SAMPLE_RATE", default="0.1")),
+        send_default_pii=False,
+    )
 
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
 os.makedirs(LOGS_DIR, exist_ok=True)
