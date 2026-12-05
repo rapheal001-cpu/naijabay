@@ -213,11 +213,10 @@ TEMPLATES = [
 
 
 
-DATABASE_URL = config("DATABASE_URL", default=None)
-if IS_PRODUCTION and DATABASE_URL and "CHANGE_ME" in DATABASE_URL:
-    raise ImproperlyConfigured("DATABASE_URL contains placeholder values.")
-
-if DATABASE_URL:
+if IS_PRODUCTION:
+    DATABASE_URL = config("DATABASE_URL", default=None)
+    if not DATABASE_URL or "CHANGE_ME" in DATABASE_URL:
+        raise ImproperlyConfigured("DATABASE_URL must be set in production.")
     import dj_database_url
 
     DATABASES = {
@@ -225,13 +224,39 @@ if DATABASE_URL:
             default=DATABASE_URL, conn_max_age=600, conn_health_checks=True
         )
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+elif ENVIRONMENT in ("development", "test", "testing", "staging"):
+    DATABASE_BACKEND_DEVELOPMENT = config(
+        "DATABASE_BACKEND_DEVELOPMENT", cast=str, default="local"
+    )
+
+    if DATABASE_BACKEND_DEVELOPMENT == "postgres":
+        _dev_db_url = config("DATABASE_URL", cast=str, default="")
+        if not _dev_db_url.strip():
+            raise ImproperlyConfigured(
+                "DATABASE_URL is required when DATABASE_BACKEND_DEVELOPMENT=postgres."
+            )
+        import dj_database_url
+
+        DATABASES = {
+            "default": dj_database_url.parse(
+                _dev_db_url,
+                conn_max_age=0,
+                conn_health_checks=False,
+            )
         }
-    }
+    elif DATABASE_BACKEND_DEVELOPMENT == "local":
+        DATABASES = {
+            "default": {
+                "ENGINE": "django.db.backends.sqlite3",
+                "NAME": BASE_DIR / "db.sqlite3",
+            }
+        }
+    else:
+        raise ImproperlyConfigured(
+            "DATABASE_BACKEND_DEVELOPMENT must be 'local' or 'postgres'."
+        )
+else:
+    raise ImproperlyConfigured(f"Unknown ENVIRONMENT value: {ENVIRONMENT!r}.")
 
 
 
@@ -462,18 +487,33 @@ AXES_COOLOFF_MODE = "immediately"
 
 
 
-EMAIL_HOST = config("EMAIL_HOST", default="", cast=str)
-EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
-EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
-EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="", cast=str)
-EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="", cast=str)
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@naijabay.com", cast=str)
 
-EMAIL_BACKEND = (
-    "django.core.mail.backends.smtp.EmailBackend"
-    if IS_PRODUCTION and EMAIL_HOST and EMAIL_HOST_USER and EMAIL_HOST_PASSWORD
-    else "django.core.mail.backends.console.EmailBackend"
-)
+if IS_PRODUCTION:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = config("EMAIL_HOST", cast=str)
+    EMAIL_PORT = config("EMAIL_PORT", cast=int, default=587)
+    EMAIL_USE_TLS = config("EMAIL_USE_TLS", cast=bool, default=True)
+    EMAIL_HOST_USER = config("EMAIL_HOST_USER", cast=str)
+    EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", cast=str)
+else:
+    EMAIL_BACKEND_DEVELOPMENT = config(
+        "EMAIL_BACKEND_DEVELOPMENT", cast=str, default="local"
+    )
+
+    if EMAIL_BACKEND_DEVELOPMENT == "smtp":
+        EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+        EMAIL_HOST = config("EMAIL_HOST", cast=str, default="smtp.example.com")
+        EMAIL_PORT = config("EMAIL_PORT", cast=int, default=587)
+        EMAIL_USE_TLS = config("EMAIL_USE_TLS", cast=bool, default=True)
+        EMAIL_HOST_USER = config("EMAIL_HOST_USER", cast=str, default="")
+        EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", cast=str, default="")
+    elif EMAIL_BACKEND_DEVELOPMENT == "local":
+        EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    else:
+        raise ImproperlyConfigured(
+            "EMAIL_BACKEND_DEVELOPMENT must be 'local' or 'smtp'."
+        )
 
 PHONENUMBER_DEFAULT_REGION = "NG"
 
