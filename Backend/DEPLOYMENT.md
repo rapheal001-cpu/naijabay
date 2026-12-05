@@ -61,9 +61,9 @@ Also set Paystack, email, Cloudinary/S3, and delivery fee vars (see `ENV.md`).
 - **Runtime:** Python
 - **Build Command:**
   ```bash
-  ./build.sh
+  ./bash.sh
   ```
-  (`build.sh` installs requirements, collects static files, and runs migrations)
+  (`bash.sh` installs requirements, collects static files, and runs migrations)
 - **Start Command:**
   ```bash
   daphne -b 0.0.0.0 -p $PORT naijabay.asgi:application
