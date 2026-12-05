@@ -7,6 +7,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from naijabay.views import PublicRedocView, PublicSchemaView, PublicSwaggerView
 from naijabay.utils import API_VERSION
+from naijabay.health import HealthCheckView
 from naijabay.media_uploads import (
     upload_initiate_view,
     upload_part_url_view,
@@ -17,6 +18,7 @@ from naijabay.media_uploads import (
 
 
 urlpatterns = [
+    path("health/", HealthCheckView.as_view(), name="health-check"),
     path('admin/', admin.site.urls),
     path(f'{API_VERSION}accounts/auth/', include('accounts.urls')),
     path(f'{API_VERSION}products/', include('products.urls')),

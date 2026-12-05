@@ -1,0 +1,90 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Health Check | NaijaBay{% endblock %}
+
+{% block content %}
+<section class="flex flex-1 items-center px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+  <div class="mx-auto w-full max-w-3xl">
+    <div class="rounded-3xl border border-white/10 bg-slate-900/60 p-6 shadow-2xl shadow-black/20 backdrop-blur sm:p-8">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p class="inline-flex items-center gap-2 rounded-full border border-nb-primary/20 bg-nb-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-nb-primary">
+            <span class="h-1.5 w-1.5 rounded-full {% if healthy %}bg-emerald-400{% else %}bg-rose-400{% endif %}"></span>
+            NaijaBay Service
+          </p>
+          <h1 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Health Check</h1>
+          <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
+            Live status for the NaijaBay backend. This page confirms whether core dependencies are reachable.
+          </p>
+        </div>
+        <div class="shrink-0">
+          {% if healthy %}
+          <div class="inline-flex items-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-emerald-200">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <span class="text-sm font-semibold">Healthy</span>
+          </div>
+          {% else %}
+          <div class="inline-flex items-center gap-2 rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-rose-200">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span>
+            <span class="text-sm font-semibold">Unhealthy</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-white/10 bg-nb-surface/70 p-5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-medium text-slate-400">Database</p>
+              <p class="mt-1 text-lg font-semibold text-white">PostgreSQL / DB connection</p>
+            </div>
+            {% if checks.database %}
+            <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200">OK</span>
+            {% else %}
+            <span class="rounded-full border border-rose-400/30 bg-rose-400/10 px-3 py-1 text-xs font-semibold text-rose-200">DOWN</span>
+            {% endif %}
+          </div>
+          <p class="mt-4 text-sm text-slate-400">Checks that the application can query the configured database.</p>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-nb-surface/70 p-5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-medium text-slate-400">Cache</p>
+              <p class="mt-1 text-lg font-semibold text-white">Cache backend</p>
+            </div>
+            {% if checks.cache %}
+            <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200">OK</span>
+            {% else %}
+            <span class="rounded-full border border-rose-400/30 bg-rose-400/10 px-3 py-1 text-xs font-semibold text-rose-200">DOWN</span>
+            {% endif %}
+          </div>
+          <p class="mt-4 text-sm text-slate-400">Checks that the cache can store and read a probe value.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 rounded-2xl border border-nb-primary/15 bg-nb-soft/60 p-5">
+        <dl class="grid gap-4 text-sm sm:grid-cols-3">
+          <div>
+            <dt class="text-slate-400">Service</dt>
+            <dd class="mt-1 font-medium text-white">NaijaBay Backend</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400">Endpoint</dt>
+            <dd class="mt-1 font-medium text-nb-primary">/health/</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400">Checked at (UTC)</dt>
+            <dd class="mt-1 font-medium text-white">{{ checked_at|date:"Y-m-d H:i:s" }} UTC</dd>
+          </div>
+        </dl>
+      </div>
+
+      <p class="mt-6 text-xs text-slate-500">
+        If this page reports unhealthy, check database connectivity, migrations, cache/Redis configuration, and environment variables.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

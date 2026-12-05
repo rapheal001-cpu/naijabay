@@ -1,0 +1,72 @@
+﻿{% comment %}
+Shared shell for server-rendered NaijaBay pages.
+{% endcomment %}
+<!doctype html>
+<html lang="en" class="h-full bg-slate-950">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="dark" />
+  <title>{% block title %}NaijaBay{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nb: {
+              primary: "#10b981",
+              strong: "#059669",
+              secondary: "#f59e0b",
+              surface: "#020817",
+              soft: "#0f172a",
+              card: "#111827",
+              muted: "#94a3b8",
+              border: "#1e293b",
+            },
+          },
+          fontFamily: { sans: ["Inter", "Segoe UI", "system-ui", "sans-serif"] },
+        },
+      },
+    };
+  </script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-full bg-nb-surface font-sans text-slate-100 antialiased">
+  <div class="relative flex min-h-dvh flex-col overflow-hidden">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -left-32 -top-40 h-96 w-96 rounded-full bg-nb-primary/10 blur-3xl"></div>
+      <div class="absolute -bottom-48 -right-24 h-96 w-96 rounded-full bg-nb-secondary/10 blur-3xl"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.08),transparent_45%)]"></div>
+    </div>
+    <header class="relative sticky z-10 border-b border-white/10 bg-slate-950/40 backdrop-blur-xl">
+      <div class="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-nb-surface ring-1 ring-nb-primary/40 shadow-lg shadow-nb-primary/10">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="#0b1220" stroke="#10b981" stroke-width="1.2" />
+              <path d="M7 8h10M7 12h10M7 16h6" stroke="#f8fafc" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="truncate text-base font-semibold tracking-tight text-white sm:text-lg">NaijaBay</span>
+        </div>
+        <span class="hidden shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400 sm:inline-flex">
+          <span class="h-1.5 w-1.5 rounded-full bg-nb-primary"></span>
+          Service status
+        </span>
+      </div>
+    </header>
+    <main class="relative z-10 flex flex-1 flex-col">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="relative z-10 border-t border-white/10 bg-slate-950/30">
+      <div class="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <p>&copy; {% now "Y" %} NaijaBay. All rights reserved.</p>
+        <p>If a page keeps failing, refresh it or come back in a moment.</p>
+      </div>
+    </footer>
+  </div>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

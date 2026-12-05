@@ -13,6 +13,7 @@ import os
 
 from decouple import config
 from django.core.exceptions import ImproperlyConfigured
+from django.templatetags.static import static
 
 
 
@@ -105,6 +106,7 @@ if IS_PRODUCTION and SECURE:
     SECURE_HSTS_PRELOAD = True
     SESSION_COOKIE_SAMESITE = "None"
     CSRF_COOKIE_SAMESITE = "None"
+    SECURE_REDIRECT_EXEMPT = [r"^/health/$"]
 else:
     SECURE_SSL_REDIRECT = False
     SESSION_COOKIE_SECURE = False
@@ -125,6 +127,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 INSTALLED_APPS = [
+    # Unfold must precede django.contrib.admin so its templates override the defaults.
+    "unfold",
+    "unfold.contrib.filters",
+    "unfold.contrib.forms",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -155,6 +161,31 @@ INSTALLED_APPS = [
     "cloudinary",
     "cloudinary_storage",
 ]
+
+UNFOLD = {
+    "SITE_TITLE": "NaijaBay Administration",
+    "SITE_HEADER": "NaijaBay",
+    "SITE_URL": "/",
+    "SHOW_HISTORY": False,
+    "SHOW_VIEW_ON_SITE": False,
+    "SHOW_BACK_BUTTON": False,
+    "BORDER_RADIUS": "8px",
+    "COLORS": {
+        "primary": {
+            "50": "236 253 245",
+            "100": "209 250 229",
+            "200": "167 243 208",
+            "300": "110 231 183",
+            "400": "52 211 153",
+            "500": "16 185 129",
+            "600": "5 150 105",
+            "700": "4 120 87",
+            "800": "6 95 70",
+            "900": "6 78 59",
+            "950": "2 44 34",
+        },
+    },
+}
 
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesStandaloneBackend",
@@ -207,7 +238,7 @@ WSGI_APPLICATION = "naijabay.wsgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
