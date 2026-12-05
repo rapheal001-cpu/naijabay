@@ -149,6 +149,25 @@ Frontend `VITE_*` values are **public** (bundled into browser JS). Never put sec
   - Local dev: `http://localhost:8000`
   - Production: your API URL, e.g. `https://api.naijabay.com`
 
+**Media host note (Cloudinary/S3):**
+- NaijaBay currently does **not** use a `VITE_MEDIA_CDN_HOSTS` allowlist variable (unlike SkillStream). Media URLs come from backend/storage responses.
+- Still, when configuring production storage, know your media hostname:
+
+  **Cloudinary**
+  - Default media host: `res.cloudinary.com`
+  - Example media URL: `https://res.cloudinary.com/<your-cloud-name>/image/upload/...`
+  - You get this from Cloudinary Console/Dashboard (your cloud name).
+
+  **S3 / R2 custom domain (recommended)**
+  - Use your custom media/CDN domain, e.g. `media.naijabay.com`
+  - Set backend `AWS_S3_CUSTOM_DOMAIN=media.naijabay.com`
+  - Get it from CloudFront distribution domain or your DNS CNAME/domain setup.
+
+  **S3 direct bucket URL (no custom domain)**
+  - Host is usually `<bucket-name>.s3.<region>.amazonaws.com`
+  - Example: `naijabay-media-example.s3.us-east-1.amazonaws.com`
+  - Get it from AWS S3 Console > bucket name + region (or the exact host shown in uploaded file URLs).
+
 ## Production checklist
 - Use real production domains in `ALLOWED_HOSTS`, CORS/CSRF, and `FRONTEND_URL`.
 - Use strong random `SECRET_KEY`.
