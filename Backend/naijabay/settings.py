@@ -73,6 +73,7 @@ def _secret_key() -> str:
 
 ENVIRONMENT = config("ENVIRONMENT", default="development", cast=str)
 IS_PRODUCTION = ENVIRONMENT == "production"
+SECURE = config("SECURE", cast=bool, default=False)
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +93,7 @@ CSRF_TRUSTED_ORIGINS = _csv("CSRF_TRUSTED_ORIGINS")
 if DEBUG and not CSRF_TRUSTED_ORIGINS:
     CSRF_TRUSTED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
-if IS_PRODUCTION:
+if IS_PRODUCTION and SECURE:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -110,6 +111,13 @@ else:
     CSRF_COOKIE_SECURE = False
     SESSION_COOKIE_SAMESITE = "Lax"
     CSRF_COOKIE_SAMESITE = "Lax"
+
+if IS_PRODUCTION and not SECURE:
+    # Fail closed: production without SECURE would lose HTTPS redirect, HSTS and Secure cookies.
+    raise ImproperlyConfigured(
+        "SECURE must be True when ENVIRONMENT is 'production'. "
+        "Set SECURE=True and terminate TLS at the load balancer."
+    )
 
 AUTH_USER_MODEL = "accounts.User"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -462,9 +470,9 @@ SOCIALACCOUNT_ADAPTER = "accounts.google_adapter.NaijaBaySocialAccountAdapter"
 AUTH_KIT = {
     "AUTH_TYPE": "jwt",
     "USE_AUTH_COOKIE": True,
-    "AUTH_COOKIE_SECURE": IS_PRODUCTION,
+    "AUTH_COOKIE_SECURE": IS_PRODUCTION and SECURE,
     "AUTH_COOKIE_HTTP_ONLY": True,
-    "AUTH_COOKIE_SAMESITE": "None" if IS_PRODUCTION else "Lax",
+    "AUTH_COOKIE_SAMESITE": "None" if (IS_PRODUCTION and SECURE) else "Lax",
     "AUTH_JWT_COOKIE_NAME": "access",
     "AUTH_JWT_REFRESH_COOKIE_NAME": "refresh",
     "REGISTER_SERIALIZER": "accounts.serializers.registration.CustomRegisterSerializer",

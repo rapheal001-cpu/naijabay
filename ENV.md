@@ -20,6 +20,8 @@ This file explains where to get every environment variable used by NaijaBay and 
 ### Runtime / Core
 - `ENVIRONMENT`
   - `development` loads `.env`; `production` loads `.env.production` (when process env sets `ENVIRONMENT=production`).
+- `SECURE`
+  - `False` locally, `True` in production (enables HTTPS/HSTS/secure cookies; production fails closed if not `True`).
 - `DEBUG`
   - `True` locally, `False` in production.
 - `SECRET_KEY`
@@ -217,6 +219,7 @@ Frontend `VITE_*` values are **public** (bundled into browser JS). Never put sec
 - Use real production domains in `ALLOWED_HOSTS`, CORS/CSRF, and `FRONTEND_URL`.
 - Use strong random `SECRET_KEY`.
 - Set `DEBUG=False`.
+- Set `SECURE=True` in production (HTTPS/TLS terminated at load balancer/proxy).
 - Use PostgreSQL (`DATABASE_URL`) and Redis (`REDIS_URL`).
 - Use real Paystack **live** secret key in production.
 - Use real Cloudinary/S3 credentials and (recommended) a signed Cloudinary upload preset.
