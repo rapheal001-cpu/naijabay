@@ -1,71 +1,123 @@
-# naijabay Web — Deployment Guide
+# NaijaBay Web Deployment
 
-## Build
+This guide covers deploying the NaijaBay React (Vite) web app (`Frontend/Web`).
 
-Node.js 20+, then:
+- **Small test / staging:** Render Static Site
+- **Real production:** AWS (S3 + CloudFront) + Cloudflare (DNS/WAF/TLS/cache)
 
-```powershell
-npm install
+---
+
+## 1) Before you deploy
+
+### App type
+- Vite React SPA
+- Build output: `dist/`
+- Build command: `npm run build`
+- Test command: `npm test`
+
+### Required backend config
+Set the API base URL at build time:
+```env
+VITE_BASE_URL=https://api.yourdomain.com
+```
+
+The backend must allow the web origin:
+- `ALLOWED_HOSTS` includes API domain
+- `CORS_ALLOWED_ORIGINS` includes `https://app.yourdomain.com`
+- `CSRF_TRUSTED_ORIGINS` includes `https://app.yourdomain.com`
+- `FRONTEND_URL=https://app.yourdomain.com` (used by payment redirects/callback flows)
+
+> Vite inlines `VITE_*` values at build time. Rebuild after changing them. Never put secrets in frontend env files.
+
+---
+
+## 2) Render (small test / staging)
+
+### Render Static Site settings
+- **Root Directory:** `Frontend/Web`
+- **Build Command:**
+  ```bash
+  npm install && npm run build
+  ```
+- **Publish Directory:** `dist`
+
+### Render env vars
+- `VITE_BASE_URL=https://<your-backend-domain>`
+
+### SPA rewrite (required)
+Configure rewrite:
+- Source: `/*`
+- Destination: `/index.html`
+- Action: Rewrite
+
+This is required for routes like `/products`, `/sell`, `/profile`, `/product/detail/:slug`, `/cart`, `/checkout`, `/orders`, `/messages`, etc.
+
+### Smoke test
+- Home/products load
+- Search/filter works
+- Login/register
+- Add to cart / checkout
+- Paystack callback route works (`/payment/callback`)
+- Chat/messages load
+- Refresh on nested route works (SPA rewrite)
+
+---
+
+## 3) AWS + Cloudflare (real production)
+
+### Recommended architecture
+- **S3**: static files (`dist/`)
+- **CloudFront**: CDN + HTTPS
+- **Cloudflare**: DNS/WAF/edge protections
+- **ACM**: certificate for app domain
+
+### Step-by-step
+
+#### 3.1 Build
+```bash
+cd Frontend/Web
+npm ci
 npm run lint
 npm test
 npm run build
 ```
 
-The production build is written to `dist/` (do not commit it). Build with the
-production API base:
+Ensure `VITE_BASE_URL` points to production API.
 
-```env
-VITE_BASE_URL=https://api.naijabay.com
-```
+#### 3.2 S3 upload
+1. Create S3 bucket (private preferred with CloudFront OAC).
+2. Upload `dist/` contents.
+3. Keep `index.html` no-cache/short TTL; hashed assets long-cache.
 
-Vite inlines `VITE_*` values at build time — rebuild after changing them and
-never put secrets in frontend env files.
+#### 3.3 CloudFront
+1. Origin = S3 bucket (OAC).
+2. Default root object: `index.html`.
+3. Custom domain: `app.yourdomain.com`.
+4. ACM cert (us-east-1 for CloudFront).
+5. Enable compression.
 
-## Host requirements
+#### 3.4 SPA fallback (required)
+CloudFront custom error responses:
+- 403 -> `/index.html` (200)
+- 404 -> `/index.html` (200)
 
-- Serve `dist/` as a static site.
-- **SPA fallback:** every client-side route (`/products`, `/sell`, `/profile`,
-  `/product/detail/:slug`, `/safety`, …) must serve `index.html`. For Netlify /
-  Cloudflare Pages add `public/_redirects` with `/*  /index.html  200`; for other
-  hosts add the equivalent rewrite rule.
-- **Cache headers:** `index.html` must be `no-cache`; fingerprinted `/assets/*`
-  can be cached immutably. Otherwise a stale HTML file can reference chunks the
-  new build removed.
-- Serve everything over HTTPS.
+#### 3.5 Cloudflare
+1. DNS `app.yourdomain.com` -> CloudFront.
+2. SSL/TLS **Full (strict)**.
+3. WAF/rate limiting as needed.
+4. Cache static assets; do not break API domain.
 
-## Backend cross-origin settings
+### Auth/media/chat notes
+- **Auth/cookies:** web calls API with credentials and CSRF handling. Use HTTPS and matching domain config on backend.
+- **Media:** media URLs are served from backend/storage config; do not create a fake `/media` rewrite on the web host.
+- **Chat:** needs backend ASGI/WebSocket support; REST fallback exists for some flows.
+- **Payments:** frontend callback page depends on backend verify endpoint and correct `FRONTEND_URL`.
 
-The API host must appear in Django's `ALLOWED_HOSTS`; the web origin must appear
-exactly (scheme + host, no path) in both `CORS_ALLOWED_ORIGINS` and
-`CSRF_TRUSTED_ORIGINS`. In production the auth cookies are `Secure`, `HttpOnly`
-and `SameSite=None`, so prefer a same-site pair such as `app.naijabay.com` and
-`api.naijabay.com`. Cross-site cookies can be blocked by browser privacy settings.
-
-## Auth and cookies
-
-Login, logout and token refresh hit the API origin directly so cookies are set
-on the API domain. Axios uses `withCredentials: true` and mirrors the CSRF
-cookie into `X-CSRFToken` for unsafe methods. Keep the web and API hostnames
-identical in development (`localhost`) for the same reason.
-
-## Media
-
-The API returns storage URLs directly; do not add a `/media/` rewrite on the
-static host. Large uploads use the direct-to-storage flow:
-
-1. `POST /api/v1/storage/media/uploads/initiate/` (backend signs the request).
-2. Browser uploads straight to Cloudinary or S3 (multipart parts where needed).
-3. Domain create/update endpoints receive the returned object key.
-
-Django never proxies the file bytes. Keep bucket access private and credentials
-backend-only; a signed URL is a bearer credential until it expires. See
-[DEVELOPMENT.md](./DEVELOPMENT.md#media-and-uploads).
-
-## Runtime notes
-
-- Chat needs an ASGI backend (Daphne) and the WebSocket origin allow-list on the
-  Django side. REST fallback keeps messaging usable when a socket drops.
-- There is no service worker/offline bundle in this web client; network failures
-  are surfaced through the `/network-error` route.
-- Django admin is on the backend at `/admin/`; there is no separate staff SPA.
-- `Backend/PRODUCTION.md` and root `SCALLING.md` cover the API deployment.
+### Post-deploy checklist
+- [ ] SPA deep links refresh correctly
+- [ ] API requests go to correct domain
+- [ ] Login/register works
+- [ ] Product images load
+- [ ] Cart/checkout/payment callback works
+- [ ] Chat works (WebSocket) and fallback behaves reasonably
+- [ ] No stale-cache issue after deploy (index.html not aggressively cached)
