@@ -63,7 +63,7 @@ Also set Paystack, email, Cloudinary/S3, and delivery fee vars (see `ENV.md`).
   ```bash
   ./build.sh
   ```
-  (or `pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate`)
+  (`build.sh` installs requirements, collects static files, and runs migrations)
 - **Start Command:**
   ```bash
   daphne -b 0.0.0.0 -p $PORT naijabay.asgi:application
