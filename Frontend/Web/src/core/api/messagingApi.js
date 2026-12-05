@@ -2,22 +2,22 @@
 import { axiosInstance } from "../../service/axiosInstance.js";
 
 export const blockUserFn = async (userId) => {
-    const { data } = await axiosInstance.post("/api/v1/messaging/blocks/", { user: userId });
+    const { data } = await axiosInstance.post("/messaging/blocks/", { user: userId });
     return data;
 };
 
 export const unblockUserFn = async (blockId) => {
-    const { data } = await axiosInstance.delete(`/api/v1/messaging/blocks/${blockId}/`);
+    const { data } = await axiosInstance.delete(`/messaging/blocks/${blockId}/`);
     return data;
 };
 
 export const fetchBlocksFn = async () => {
-    const { data } = await axiosInstance.get("/api/v1/messaging/blocks/");
+    const { data } = await axiosInstance.get("/messaging/blocks/");
     return data;
 };
 
 export const clearConversationFn = async (conversationId) => {
-    const { data } = await axiosInstance.post(`/api/v1/messaging/${conversationId}/clear/`);
+    const { data } = await axiosInstance.post(`/messaging/${conversationId}/clear/`);
     return data;
 };
 

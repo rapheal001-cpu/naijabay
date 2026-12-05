@@ -1,9 +1,9 @@
 import { axiosInstance } from './axiosInstance.js';
 
-const AUTH = '/api/v1/accounts/auth';
-const PRODUCTS = '/api/v1/products';
-const ORDERS = '/api/v1/orders';
-const PAYMENTS = '/api/v1/payments';
+const AUTH = '/accounts/auth';
+const PRODUCTS = '/products';
+const ORDERS = '/orders';
+const PAYMENTS = '/payments';
 
 export const fetchFeedbackFn = async (sellerId) => {
     const { data } = await axiosInstance.get(`${AUTH}/feedback/`, { params: { seller: sellerId } });

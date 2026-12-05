@@ -4,8 +4,10 @@ import { removeIsAuthenticated } from '../slice/AuthSlice';
 import { removeUserData } from '../slice/UserSlice';
 
 
+const rawBaseUrl = (import.meta.env.VITE_BASE_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '');
+
 export const axiosInstance = axios.create({
-    baseURL: import.meta.env.VITE_BASE_URL,
+    baseURL: rawBaseUrl,
     withCredentials: true,
 });
 
@@ -29,7 +31,7 @@ axiosInstance.interceptors.request.use((config) => {
     return config;
 });
 
-const AUTH_REFRESH_URL = '/api/v1/accounts/auth/token/refresh/';
+const AUTH_REFRESH_URL = '/accounts/auth/token/refresh/';
 
 let isRefreshing = false;
 let refreshSubscribers = [];

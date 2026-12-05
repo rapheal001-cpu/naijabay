@@ -184,8 +184,9 @@ For production, use real SMTP credentials. Consider a transactional email provid
 Frontend `VITE_*` values are **public** (bundled into browser JS). Never put secrets here.
 
 - `VITE_BASE_URL`
-  - Local dev: `http://localhost:8000`
-  - Production: your API URL, e.g. `https://api.naijabay.com`
+  - Must end with `/api/v1` (same pattern as SkillStream).
+  - Local dev: `http://localhost:8000/api/v1`
+  - Production: your API URL + `/api/v1`, e.g. `https://api.naijabay.com/api/v1`
 - `VITE_GOOGLE_CLIENT_ID`
   - Same Google OAuth Web client ID from Google Cloud Console.
 - `VITE_SENTRY_DSN`

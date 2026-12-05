@@ -1,10 +1,10 @@
 export const API = {
   MEDIA: {
-    UPLOAD_INITIATE: "/api/v1/storage/media/uploads/initiate/",
-    UPLOAD_PART_URL: "/api/v1/storage/media/uploads/part-url/",
-    UPLOAD_PARTS: "/api/v1/storage/media/uploads/parts/",
-    UPLOAD_COMPLETE: "/api/v1/storage/media/uploads/complete/",
-    UPLOAD_ABORT: "/api/v1/storage/media/uploads/abort/",
+    UPLOAD_INITIATE: "/storage/media/uploads/initiate/",
+    UPLOAD_PART_URL: "/storage/media/uploads/part-url/",
+    UPLOAD_PARTS: "/storage/media/uploads/parts/",
+    UPLOAD_COMPLETE: "/storage/media/uploads/complete/",
+    UPLOAD_ABORT: "/storage/media/uploads/abort/",
   },
 };
 
