@@ -41,11 +41,20 @@ This file explains where to get every environment variable used by NaijaBay and 
 - `LANGUAGE_CODE`
   - Default `en-us`.
 
+### Development switches
+- `DATABASE_BACKEND_DEVELOPMENT`
+  - `local` = SQLite (`Backend/db.sqlite3`)
+  - `postgres` = use `DATABASE_URL`
+- `EMAIL_BACKEND_DEVELOPMENT`
+  - `local` = console email backend (prints emails to terminal)
+  - `smtp` = real SMTP settings
+
 ### Database
 - `DATABASE_URL`
-  - Empty in local dev = SQLite (`Backend/db.sqlite3`).
-  - Production should use PostgreSQL.
-  - Get from your DB provider (Render Postgres, Railway, Neon, Supabase, AWS RDS, etc.).
+  - PostgreSQL connection string.
+  - Local dev default (`DATABASE_BACKEND_DEVELOPMENT=local`): leave empty and NaijaBay uses SQLite.
+  - Local/dev Postgres (`DATABASE_BACKEND_DEVELOPMENT=postgres`): set `DATABASE_URL`.
+  - Production: set `DATABASE_URL` from your DB provider (Render Postgres, Railway, Neon, Supabase, AWS RDS, etc.).
   - Format: `postgresql://USER:PASSWORD@HOST:PORT/DBNAME`
 
 ### Auth / JWT
@@ -60,6 +69,10 @@ This file explains where to get every environment variable used by NaijaBay and 
 - `EMAIL_HOST_USER`
 - `EMAIL_HOST_PASSWORD`
 
+**Development behavior:**
+- `EMAIL_BACKEND_DEVELOPMENT=local` -> console backend (no real email sent).
+- `EMAIL_BACKEND_DEVELOPMENT=smtp` -> uses SMTP settings above.
+
 **Gmail SMTP (if used):**
 1. Enable 2-Step Verification on the Gmail account.
 2. Create an App Password: https://myaccount.google.com/apppasswords
@@ -70,7 +83,7 @@ This file explains where to get every environment variable used by NaijaBay and 
    - `EMAIL_HOST_USER=your@gmail.com`
    - `EMAIL_HOST_PASSWORD=16-char-app-password`
 
-For production, consider a transactional email provider (Resend, SendGrid, Postmark, SES, Mailgun).
+For production, use real SMTP credentials. Consider a transactional email provider (Resend, SendGrid, Postmark, AWS SES, Mailgun).
 
 ### Media storage
 - `MEDIA_STORAGE_BACKEND`
