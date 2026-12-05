@@ -3,12 +3,26 @@ import RightComponent from "./RightComponent.jsx";
 import GlobalSearch from "./GlobalSearch.jsx";
 import CategoryNav from "./CategoryNav.jsx";
 import MobileBottomNav from "./MobileBottomNav.jsx";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { FaPlus } from "react-icons/fa";
 
+const STATIC_TOP_LEVEL_ROUTES = new Set([
+    "", "about", "cart", "change-password", "checkout", "contact", "email-verification-sent",
+    "forgot-password", "messages", "my-ads", "network-error", "notifications", "orders",
+    "payment", "product", "products", "profile", "register", "resend-email-verification",
+    "safety", "sell", "settings", "sign-in", "update-profile", "verify-email",
+]);
+
 const Header = () => {
     const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+    const { pathname } = useLocation();
+    const segments = pathname.split("/").filter(Boolean);
+    const isProductsPage = pathname === "/products";
+    const isCategoryBrowsePage =
+        (segments.length === 1 || segments.length === 2) &&
+        !STATIC_TOP_LEVEL_ROUTES.has(segments[0]);
+    const hideGlobalSearch = isProductsPage || isCategoryBrowsePage;
 
     return (
         <>
@@ -26,9 +40,11 @@ const Header = () => {
                 <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:gap-5 lg:px-8">
                     <LeftComponent />
 
-                    <div className="hidden min-w-0 flex-1 md:block">
-                        <GlobalSearch />
-                    </div>
+                    {!hideGlobalSearch ? (
+                        <div className="hidden min-w-0 flex-1 md:block">
+                            <GlobalSearch />
+                        </div>
+                    ) : null}
 
                     <div className="ml-auto flex items-center gap-2 md:ml-0">
                         <Link
@@ -42,9 +58,11 @@ const Header = () => {
                     </div>
                 </div>
 
-                <div className="px-4 pb-2.5 md:hidden">
-                    <GlobalSearch compact />
-                </div>
+                {!hideGlobalSearch ? (
+                    <div className="px-4 pb-2.5 md:hidden">
+                        <GlobalSearch compact />
+                    </div>
+                ) : null}
 
                 <div className="hidden md:block">
                     <CategoryNav />
